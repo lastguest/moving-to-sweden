@@ -32,6 +32,11 @@ class GuideTest(unittest.TestCase):
             for h, s, l in product(HOUSE, STATUS, languages(c)):
                 with self.subTest(country=c, household=h, status=s, language=l):
                     html = (OUT/filename(c,h,s,l)).read_text()
+                    if (c,l) != ("it","it"):
+                        self.assertIn("Edizione sospesa",html)
+                        self.assertIn("noindex",html)
+                        self.assertNotIn('class="reading"',html)
+                        continue
                     self.assertEqual(html.count("<h1>"),1)
                     for topic in re.findall(r'<section id="[^"]+">(.*?)</section>',html,re.S):
                         heading = re.search(r"<h2>(.*?)</h2>",topic)[1]
@@ -46,7 +51,7 @@ class GuideTest(unittest.TestCase):
                     self.assertEqual("shoes" in parsed.ids, c == "it")
                     self.assertEqual("#shoes" in parsed.links, c == "it")
                     self.assertEqual(parsed.lang,l)
-                    self.assertEqual(parsed.selected,[c,h,s,l])
+                    self.assertNotIn("<select",html)
                     prose = unescape(re.sub(r'<[^>]+>', '', re.sub(r'<sup aria-hidden="true"> †</sup>','',html)))
                     self.assertIn(COPY[h+"task"][l], prose)
                     self.assertEqual(COPY["child"][l] in prose,h=="family")
@@ -61,9 +66,9 @@ class GuideTest(unittest.TestCase):
                             self.assertTrue((OUT/url).is_file())
 
     def test_editorial_terms(self):
-        from build import LANG, page
+        from build import PUBLIC_EDITIONS, page
         from lexicon import TITLE
-        for c,lang in zip(["gb","it","es","fr","de"],LANG):
+        for c,lang in PUBLIC_EDITIONS:
             html = page(c,"family","other",lang)
             for section in html.split('<div class="subchapter" id="')[1:]:
                 body = section.split('</section>')[0]
@@ -80,8 +85,8 @@ class GuideTest(unittest.TestCase):
 
     def test_motorway_comparison(self):
         from merge import SCENES
-        from build import LANG, page
-        for country,language in zip(["gb","it","es","fr","de"],LANG):
+        from build import PUBLIC_EDITIONS, page
+        for country,language in PUBLIC_EDITIONS:
             markup = page(country,"solo","eu",language)
             self.assertIn('id="motorway-merge"',markup)
             self.assertNotIn("merge-player",markup)
@@ -108,8 +113,8 @@ class GuideTest(unittest.TestCase):
             for household in HOUSE:
                 self.assertIn(f'href="{filename(c,household,"choose",l)}"',page)
             self.assertNotIn("noindex",page)
-            for code in languages(c):
-                self.assertIn(f'hreflang="{code}" href="{public(entrance(c,code))}"',page)
+            self.assertNotIn("hreflang",page)
+            self.assertNotIn("country-tabs",page)
             for h in HOUSE:
                 for s in STATUS:
                     variant = (OUT/filename(c,h,s,l)).read_text()

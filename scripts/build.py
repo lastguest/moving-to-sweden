@@ -51,23 +51,19 @@ def languages(c):
 def filename(c, h, s, l):
     return f"{c}-{h}-{s}-{l}.html"
 
-LANDINGS = {(c,l):(title,description) for c,l,title,description in rows("landing")}
+ARCHIVED_LANDINGS = {(c,l):(title,description) for c,l,title,description in rows("landing")}
 
-def masthead(c, l, household=None, status=None):
-    def translation(code):
-        return filename(c, household, status, code) if household else entrance(c, code)
-    alternatives = " / ".join(f'<a lang="{code}" hreflang="{code}" href="{translation(code)}">{NAMES[code]}</a>' if code != l else f'<span lang="{l}">{NAMES[l]}</span>' for code in languages(c))
-    return f'<header class="mast"><a class="brand" href="{entrance(c,l)}">Moving to Sweden</a><div aria-label="{COPY["lang"][l]}">{alternatives}</div></header>'
+PUBLIC_EDITIONS = {("it","it")}
+LANDINGS = {pair:ARCHIVED_LANDINGS[pair] for pair in PUBLIC_EDITIONS}
+
+def masthead(c,l,*profile):
+    return f'<header class="mast"><a class="brand" href="{entrance(c,l)}">Moving to Sweden</a></header>'
 
 def page(c, h, s, l):
     def t(key):
         value = COPY[key][l]
         assert value != "—", (key, l)
         return escape(value)
-
-    def field(key, values, selected, labels=None):
-        options = "".join(f'<option value="{v}"{" selected" if v == selected else ""}>{labels[v] if labels else t(v)}</option>' for v in values)
-        return f'<label>{t(key)}<select id="{key}">{options}</select></label>'
 
     def item(kind, key, *sources):
         links = " · ".join(source_link(k) for k in sources)
@@ -178,7 +174,15 @@ def page(c, h, s, l):
     sections["tasks"] = "".join(f'<label class="task"><input type="checkbox"><span>{t(a)}</span></label>{glossary(a,l)}' for a in actions)
     if h == "family":
         sections["tasks"] += " · ".join(source_link(k) for k in ["family","leave"])
-    filters = field("country",COUNTRIES,c) + field("house",HOUSE,h) + field("status",STATUS,s) + field("lang",languages(c),l,NAMES)
+    def choices(key,values,selected):
+        links = []
+        for value in values:
+            target = filename(c,value,s,l) if key=="house" else filename(c,h,value,l)
+            label = t(value)
+            links.append(f'<span aria-current="true">{label}</span>' if value==selected else f'<a href="{target}">{label}</a>')
+        return f'<p><strong>{t(key)}</strong></p><ul class="route-options">'+''.join(f'<li>{link}</li>' for link in links)+'</ul>'
+    filters = choices("house",HOUSE,h) + choices("status",STATUS,s)
+
     for key,sub in [("departure","before"),("rights","basis"),("tasks","checklist")]:
         sections[key] = [(sub,sections[key])]
     nav, content = "", ""
@@ -206,41 +210,40 @@ def page(c, h, s, l):
     return f'''<!doctype html><html lang="{l}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 {meta}<link rel="stylesheet" href="style.css"><script defer src="guide.js"></script>
 <a class="skip" href="#guide">{t("skip")}</a>{masthead(c,l,h,s)}
-<main><div class="guide-head"><div class="rubric">{t("edition")} / {t(c)}</div><h1>{t("title")}</h1><p class="profile">{t(h)} · {t(s)}</p></div><details class="settings"><summary>{t("edit")}</summary><form id="filters">{filters}<button>{t("apply")} →</button></form></details>
-<noscript><a href="routes.html">All guides / Tutte le guide / Guías / Guides / Leitfäden</a></noscript>
+<main><div class="guide-head"><div class="rubric">{t("edition")} / {t(c)}</div><h1>{t("title")}</h1><p class="profile">{t(h)} · {t(s)}</p></div><details class="settings"><summary>{t("edit")}</summary>{filters}</details>
+
 <div class="layout" id="guide"><aside><details class="toc" open><summary>{t("contents")}</summary><nav>{nav}</nav></details></aside><div class="reading">{content}</div></div></main><footer><p><a href="{mail}">{icon("action")}{share_label}</a></p>{t("review")} · <time datetime="2026-12-07">2026-12-07</time><p>{t("notice")}</p></footer></html>'''
 
 def build():
     OUT.mkdir(exist_ok=True)
     links = []
-    for c in COUNTRIES:
-        for h, s, l in product(HOUSE, STATUS, languages(c)):
+    parked = '<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Edizione sospesa · Moving to Sweden</title><link rel="stylesheet" href="style.css"><main class="guide-head"><h1>Questa edizione è sospesa</h1><p>La guida attualmente disponibile è in italiano e riguarda chi parte dall’Italia.</p><a href="index.html">Apri la guida dall’Italia</a></main></html>'
+    for c,l in ARCHIVED_LANDINGS:
+        if (c,l) not in PUBLIC_EDITIONS:
+            (OUT/entrance(c,l)).write_text(parked)
+        for h,s in product(HOUSE,STATUS):
             name = filename(c,h,s,l)
+            if (c,l) not in PUBLIC_EDITIONS:
+                (OUT/name).write_text(parked)
+                continue
             (OUT/name).write_text(page(c,h,s,l))
-            label = " · ".join(COPY[key][l] for key in [c,h,s])
-            links.append(f'<li lang="{l}"><a href="{name}">{label} ({NAMES[l]})</a></li>')
-    (OUT/"routes.html").write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>All guides</title><meta name="robots" content="noindex,follow"><link rel="stylesheet" href="style.css"><main><h1>All guides</h1><ul>'+"".join(links)+'</ul></main></html>')
+            links.append(f'<li><a href="{name}">{COPY[h][l]} · {COPY[s][l]}</a></li>')
+    (OUT/"routes.html").write_text('<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Percorsi disponibili</title><meta name="robots" content="noindex,follow"><link rel="stylesheet" href="style.css"><main><h1>Percorsi disponibili</h1><ul>'+"".join(links)+'</ul></main></html>')
     for (c,l),(title,description) in LANDINGS.items():
         path = entrance(c,l)
-        alts = {code:entrance(c,code) for code in languages(c)}
-        head = metadata(title,description,path,l,alts)
+        head = metadata(title,description,path,l,{})
         def t(key):
             return escape(COPY[key][l])
-        country_links = []
-        for origin,local in COUNTRIES.items():
-            target = entrance(origin, "en" if l == "en" else local)
-            current = ' aria-current="page"' if origin == c else ''
-            country_links.append(f'<a href="{target}"{current}>{t(origin)}</a>')
         routes = "".join(f'<li><a href="{filename(c,h,"choose",l)}">{t(h)}</a></li>' for h in HOUSE)
         (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}<link rel="stylesheet" href="style.css"></head><body><div class="front-sheet"><a class="skip" href="#paths">{t("skip")}</a>{masthead(c,l)}<main class="front">
-<nav class="country-tabs" aria-label="{t("country")}"><strong>{t("country")}</strong>{"".join(country_links)}</nav>
+
 <div class="front-spread"><div class="front-title"><h1>{escape(title)}</h1><p>{t("frontintro")}</p><p>{t("frontdetail")}</p></div>
-<img class="front-map" src="assets/sweden.svg" alt="Kiruna · Stockholm · Malmö" width="330" height="300">
+<img class="front-map" src="assets/italia-svezia.svg" alt="Carta del percorso dall’Italia alla Svezia" width="290" height="365">
 <section id="paths"><h2>{t("house")}</h2><ul class="house-links">{routes}</ul></section></div>
 </main></div><footer>{t("frontnotice")}</footer></body></html>''')
     discovery(OUT,[entrance(c,l) for c,l in LANDINGS])
     (OUT/"assets").mkdir(exist_ok=True)
-    for name in ["style.css", "guide.js","assets/sweden.svg"]:
+    for name in ["style.css", "guide.js","assets/italia-svezia.svg"]:
         (OUT/name).write_bytes((ROOT/name).read_bytes())
 
 if __name__ == "__main__":
