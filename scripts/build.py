@@ -222,31 +222,27 @@ def build():
         path = entrance(c,l)
         alts = {code:entrance(c,code) for code in languages(c)}
         head = metadata(title,description,path,l,alts)
-        local = COPY[c+"note"][l]
-        name, source = SOURCES[c]
-        routes = "".join(f'<li><a href="{filename(c,h,"choose",l)}">{COPY[h][l]}</a></li>' for h in HOUSE)
-        focus, status, source_key = {
-            "it": ("appealit","choose","polispark"),
-            "gb": ("watext","wa","uk"),
-            "de": ("register","choose","register"),
-            "es": ("bank","choose","bank"),
-            "fr": ("familytask","choose","family"),
-        }[c]
-        section = {"it":"deadlines","gb":"rights","de":"arrival","es":"arrival","fr":"tasks"}[c]
-        family = "family" if c == "fr" else "solo"
-        authority, address = SOURCES[source_key]
-        highlight = f'<section><h2>{COPY[section][l]}</h2><p>{escape(COPY[focus][l])}</p>{source_link(source_key)}{glossary(focus,l)} · <a href="{filename(c,family,status,l)}#{section}">{COPY["apply"][l]}</a></section>'
-        highlight = '<section>'+chapter(highlight[9:-10],"feature",l)+'</section>'
-        deck = chapter(f'<p class="deck">{escape(description)}</p><p class="mission">{COPY["mission"][l]}</p>'+glossary("intro-"+c,l),"intro",l)
-        departure = chapter(f'<p>{escape(local)}</p>'+source_link(c)+glossary(c+"note",l),"departure",l)
-        countries = "".join(f'<li><strong>{COPY[origin][l]}</strong> ' + " / ".join(f'<a href="{entrance(origin,code)}" lang="{code}">{NAMES[code]}</a>' for code in languages(origin)) + '</li>' for origin in COUNTRIES)
-        (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{head}<link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#paths">{COPY["skip"][l]}</a>{masthead(c,l)}<main>
-<div class="cover"><div><div class="rubric">{COPY["edition"][l]} / {COPY[c][l]}</div><h1>{escape(title)}</h1>{deck}</div><img src="assets/sweden.svg" alt="Kiruna · Stockholm · Malmö" width="330" height="300"></div>
-<div class="entries"><section id="paths"><h2>{COPY["house"][l]}</h2><ul class="pathlist">{routes}</ul><p class="note">{COPY["pending"][l]}</p></section><div class="brief"><section><h2>{COPY["departure"][l]}</h2>{departure}</section>{highlight}</div></div>
-</main><footer><h2>{COPY["otherguides"][l]}</h2><ul class="origins">{countries}</ul></footer></body></html>''')
+        def t(key):
+            return escape(COPY[key][l])
+        country_links = []
+        for origin,local in COUNTRIES.items():
+            target = entrance(origin, "en" if l == "en" else local)
+            current = ' aria-current="page"' if origin == c else ''
+            country_links.append(f'<a href="{target}"{current}>{t(origin)}</a>')
+        households = "".join(f'<label><input type="radio" name="house" value="{h}" required> {t(h)}</label>' for h in HOUSE)
+        statuses = "".join(f'<option value="{status}">{t("later" if status=="choose" else status)}</option>' for status in STATUS)
+        routes = "".join(f'<li><a href="{filename(c,h,"choose",l)}">{t(h)}</a></li>' for h in HOUSE)
+        (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}<link rel="stylesheet" href="style.css"><script defer src="landing.js"></script></head><body><a class="skip" href="#paths">{t("skip")}</a>{masthead(c,l)}<main class="front">
+<nav class="country-tabs" aria-label="{t("country")}"><strong>{t("country")}</strong>{"".join(country_links)}</nav>
+<div class="front-spread"><div class="front-title"><h1>{escape(title)}</h1><p>{t("frontintro")}</p></div>
+<img class="front-map" src="assets/sweden.svg" alt="Kiruna · Stockholm · Malmö" width="330" height="300">
+<section id="paths"><form id="guide-picker" data-origin="{c}" hidden><fieldset><legend>{t("house")}</legend><div class="house-options">{households}</div></fieldset>
+<div class="picker-actions"><label>{t("status")}<select name="status">{statuses}</select></label><button>{t("apply")} →</button></div></form>
+<noscript><h2>{t("house")}</h2><ul class="pathlist">{routes}</ul><a href="routes.html">{t("status")}</a></noscript></section></div>
+</main><footer>{t("frontnotice")}</footer></body></html>''')
     discovery(OUT,[entrance(c,l) for c,l in LANDINGS])
     (OUT/"assets").mkdir(exist_ok=True)
-    for name in ["style.css", "guide.js","assets/sweden.svg"]:
+    for name in ["style.css", "guide.js","landing.js","assets/sweden.svg"]:
         (OUT/name).write_bytes((ROOT/name).read_bytes())
 
 if __name__ == "__main__":
