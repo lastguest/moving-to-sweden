@@ -1,5 +1,6 @@
 """Build pre-rendered guides with only the Python standard library."""
 from pathlib import Path
+from hashlib import sha256
 from html import escape
 from itertools import product
 from lexicon import annotate
@@ -11,6 +12,11 @@ from diagrams import parking_slip, admin_figure, building_plate, payment_plate
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
+CSS_BYTES = (ROOT / "style.css").read_bytes()
+CSS_PATH = f"assets/style-{sha256(CSS_BYTES).hexdigest()[:12]}.css"
+HEAD_ASSETS = (f'<link rel="stylesheet" href="{CSS_PATH}">'
+               '<link rel="icon" type="image/png" sizes="32x32" href="assets/manuale-32.png">'
+               '<link rel="icon" type="image/svg+xml" sizes="any" href="assets/manuale.svg">')
 LANG = ["en", "it", "es", "fr", "de"]
 NAMES = dict(zip(LANG, ["English", "Italiano", "Español", "Français", "Deutsch"]))
 COUNTRIES = {"it": "it", "gb": "en", "es": "es", "fr": "fr", "de": "de"}
@@ -57,7 +63,7 @@ PUBLIC_EDITIONS = {("it","it")}
 LANDINGS = {pair:ARCHIVED_LANDINGS[pair] for pair in PUBLIC_EDITIONS}
 
 def masthead(c,l,*profile):
-    return f'<header class="mast"><a class="brand" href="{entrance(c,l)}">{COPY["title"][l]}</a></header>'
+    return f'<header class="mast"><a class="brand" href="{entrance(c,l)}"><img src="assets/manuale.png" alt="" width="34" height="40">{COPY["title"][l]}</a></header>'
 
 def page(c, h, s, l):
     def t(key):
@@ -208,7 +214,7 @@ def page(c, h, s, l):
     share_label = {"en":"Share this guide by email","it":"Condividi la guida via email","es":"Compartir la guía por correo","fr":"Partager le guide par courriel","de":"Leitfaden per E-Mail teilen"}[l]
     mail = "mailto:?subject=" + quote(title) + "&amp;body=" + quote(public(filename(c,h,s,l)),safe="")
     return f'''<!doctype html><html lang="{l}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-{meta}<link rel="stylesheet" href="style.css"><script defer src="guide.js"></script>
+{meta}{HEAD_ASSETS}<script defer src="guide.js"></script>
 <a class="skip" href="#guide">{t("skip")}</a>{masthead(c,l,h,s)}
 <main><div class="guide-head"><div class="rubric">{t("edition")} / {t(c)}</div><h1>{t("title")}</h1><p class="profile">{t(h)} · {t(s)}</p></div><details class="settings"><summary>{t("edit")}</summary>{filters}</details>
 
@@ -217,7 +223,7 @@ def page(c, h, s, l):
 def build():
     OUT.mkdir(exist_ok=True)
     links = []
-    parked = '<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Edizione sospesa · Guida pratica alla vita in Svezia</title><link rel="stylesheet" href="style.css"><main class="guide-head"><h1>Questa edizione è sospesa</h1><p>La guida attualmente disponibile è in italiano e riguarda chi parte dall’Italia.</p><a href="index.html">Apri la guida dall’Italia</a></main></html>'
+    parked = f'<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Edizione sospesa · Guida pratica alla vita in Svezia</title>{HEAD_ASSETS}<main class="guide-head"><h1>Questa edizione è sospesa</h1><p>La guida attualmente disponibile è in italiano e riguarda chi parte dall’Italia.</p><a href="index.html">Apri la guida dall’Italia</a></main></html>'
     for c,l in ARCHIVED_LANDINGS:
         if (c,l) not in PUBLIC_EDITIONS:
             (OUT/entrance(c,l)).write_text(parked)
@@ -228,7 +234,7 @@ def build():
                 continue
             (OUT/name).write_text(page(c,h,s,l))
             links.append(f'<li><a href="{name}">{COPY[h][l]} · {COPY[s][l]}</a></li>')
-    (OUT/"routes.html").write_text('<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Percorsi disponibili</title><meta name="robots" content="noindex,follow"><link rel="stylesheet" href="style.css"><main><h1>Percorsi disponibili</h1><ul>'+"".join(links)+'</ul></main></html>')
+    (OUT/"routes.html").write_text(f'<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Percorsi disponibili</title><meta name="robots" content="noindex,follow">{HEAD_ASSETS}<main><h1>Percorsi disponibili</h1><ul>'+"".join(links)+'</ul></main></html>')
     for (c,l),(title,description) in LANDINGS.items():
         path = entrance(c,l)
         head = metadata(title,description,path,l,{})
@@ -236,7 +242,7 @@ def build():
             return escape(COPY[key][l])
         labels = {"solo":"Da solo o da sola","couple":"In coppia senza figli","family":"In famiglia con figli"}
         routes = "".join(f'<li><a href="{filename(c,h,"choose",l)}">{labels[h]} <span aria-hidden="true">→</span></a></li>' for h in HOUSE)
-        (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}<link rel="stylesheet" href="style.css"></head><body><div class="front-sheet"><a class="skip" href="#paths">{t("skip")}</a><header class="mast"><span class="brand">Italia → Svezia</span></header><main class="front">
+        (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}{HEAD_ASSETS}</head><body><div class="front-sheet"><a class="skip" href="#paths">{t("skip")}</a><header class="mast"><span class="brand"><img src="assets/manuale.png" alt="" width="34" height="40">Italia → Svezia</span></header><main class="front">
 
 <div class="front-spread"><div class="front-title"><h1>{escape(title)}</h1><p class="front-subtitle">Per orientarsi, trasferirsi e vivere in Svezia, partendo dall’Italia.</p><p>{t("frontintro")}</p><p>{t("frontdetail")}</p></div>
 <img class="front-map" src="assets/italia-svezia.svg" alt="Carta del percorso dall’Italia alla Svezia" width="290" height="365">
@@ -244,7 +250,8 @@ def build():
 </main></div><footer>{t("frontnotice")}</footer></body></html>''')
     discovery(OUT,[entrance(c,l) for c,l in LANDINGS])
     (OUT/"assets").mkdir(exist_ok=True)
-    for name in ["style.css", "guide.js","assets/italia-svezia.svg"]:
+    (OUT/CSS_PATH).write_bytes(CSS_BYTES)
+    for name in ["style.css", "guide.js","assets/italia-svezia.svg","assets/manuale.svg","assets/manuale-32.png","assets/manuale.png"]:
         (OUT/name).write_bytes((ROOT/name).read_bytes())
 
 if __name__ == "__main__":
