@@ -63,7 +63,7 @@ class GuideTest(unittest.TestCase):
                         if url.startswith("#"):
                             self.assertIn(url[1:],parsed.ids)
                         elif not url.startswith(("https://","mailto:")):
-                            self.assertTrue((OUT/url).is_file())
+                            self.assertTrue((OUT/url.split("?",1)[0]).is_file())
 
     def test_editorial_terms(self):
         from build import PUBLIC_EDITIONS, page

@@ -206,24 +206,24 @@ def page(c, h, s, l):
                 blocks += f'<div class="single-topic" id="{sub}">{chapter(fragment,sub,l)}</div>'
                 continue
             number = f"{n:02d}.{i}"
-            entries += f'<a href="#{sub}">{number} {t(sub)}</a>'
+            entries += f'<a href="#{sub}">{t(sub)}</a>'
             block = chapter(fragment,sub,l).replace("<h3>","<h4>").replace("</h3>","</h4>")
             blocks += f'<div class="subchapter" id="{sub}"><h3><span>{number}</span> {t(sub)}</h3>{block}</div>'
         if entries:
-            nav += f'<details><summary>{n:02d} {t(key)}</summary>{entries}</details>'
+            nav += f'<details><summary>{t(key)}</summary>{entries}</details>'
         else:
-            nav += f'<a class="chapter-link" href="#{key}">{n:02d} {t(key)}</a>'
+            nav += f'<a class="chapter-link" href="#{key}">{t(key)}</a>'
         content += f'<section id="{key}"><h2>{t(key)}</h2>{blocks}</section>'
     title, description = LANDINGS[c,l]
     meta = metadata(f"{title} · {COPY[h][l]} · {COPY[s][l]}",description,filename(c,h,s,l),l)
     share_label = {"en":"Share this guide by email","it":"Condividi la guida via email","es":"Compartir la guía por correo","fr":"Partager le guide par courriel","de":"Leitfaden per E-Mail teilen"}[l]
     mail = "mailto:?subject=" + quote(title) + "&amp;body=" + quote(public(filename(c,h,s,l)),safe="")
     return f'''<!doctype html><html lang="{l}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-{meta}{HEAD_ASSETS}<script defer src="guide.js"></script>
+{meta}{HEAD_ASSETS}<script defer src="guide.js?v=2"></script>
 {MAP_WATERMARK}<a class="skip" href="#guide">{t("skip")}</a>{masthead(c,l,h,s)}
 <main><div class="guide-head"><div class="rubric">{t("edition")} / {t(c)}</div><h1>{t("title")}</h1><p class="profile">{t(h)} · {t(s)}</p></div><details class="settings"><summary>{t("edit")}</summary>{filters}</details>
 
-<div class="layout" id="guide"><aside><details class="toc" open><summary>{t("contents")}</summary><nav>{nav}</nav></details></aside><div class="reading">{content}</div></div></main><footer><p><a href="{mail}">{icon("action")}{share_label}</a></p>{t("review")} · <time datetime="2026-12-07">2026-12-07</time><p>{t("notice")}</p></footer></html>'''
+<div class="layout" id="guide"><aside class="toc"><nav aria-label="Indice della guida"><div class="lookup" hidden><label for="lookup">Cerca nella guida</label><div><input id="lookup" type="search" autocomplete="off"><button type="button" hidden>Azzera</button></div><p role="status" aria-live="polite"></p></div><div class="results" hidden></div><div class="topics">{nav}</div></nav></aside><div class="reading">{content}</div></div></main><footer><p><a href="{mail}">{icon("action")}{share_label}</a></p>{t("review")} · <time datetime="2026-12-07">2026-12-07</time><p>{t("notice")}</p></footer></html>'''
 
 def build():
     OUT.mkdir(exist_ok=True)
