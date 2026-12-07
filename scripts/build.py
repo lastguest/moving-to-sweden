@@ -146,7 +146,8 @@ def page(c, h, s, l):
         invites += item("practice","cafecmp","fika")
     cues = item("tip","reserveit") if c == "it" else ""
     sections["social"] = [
-        ("friends",invites), ("boundaries",cues + item("tip","space") + item("tip","privacy"))]
+        ("friends",invites), ("boundaries",cues + item("tip","space") + item("tip","privacy")),
+        ("outdoors",item("rule","outdooraccess","outdoorcode","outdoorcamp") + item("tip","outdoorplan","outdoorreserve","outdoorcode"))]
     merge = item("rule","merge","trafik")
     if c == "it":
         merge += item("tip","mergeit","aci","trafik")
