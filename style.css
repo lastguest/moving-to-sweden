@@ -109,3 +109,27 @@ footer h2 { font-size: 1.4rem; }
   .cover img { display: none; }
   .deck { margin-top: .75rem; }
 }
+
+/* Marginal notes use shape, type and spacing as well as ink colour. */
+.callout { margin-block: 1rem; padding: .65rem 1rem; }
+.callout.rule { border-inline-start: 4px double #45554f; background: #edf0e9; }
+.callout.tip { border-inline-start: 2px solid #93703c; background: #f3eddd; }
+.callout.tip > b { font: italic bold .97rem var(--serif); letter-spacing: 0; text-transform: none; color: #604b2b; }
+.callout.practice { border-inline-start: 2px dashed #647773; }
+.callout.practice > b { text-transform: none; letter-spacing: .025em; }
+.gloss { margin-block: .35rem; max-width: 65ch; }
+.gloss summary { padding: .35rem 0; font-size: .89rem; color: var(--green); text-decoration: underline dotted; text-underline-offset: .25em; }
+.gloss dl { margin: .4rem 0 .8rem; font-size: .94rem; }
+.gloss dt { font-weight: 650; margin-top: .55rem; }
+.gloss dd { margin: .1rem 0; }
+.gloss dd a, .action { font-size: .87rem; }
+.link-icon { display: inline-block; width: .93em; height: .93em; margin-right: .26em; vertical-align: -.1em; }
+.specimen { background: #fbfaf3; border: 1px solid var(--line); padding: 1rem 1.2rem; }
+.specimen figcaption { margin: 0; }
+.specimen figcaption b { text-transform: uppercase; letter-spacing: .08em; }
+.specimen h3 { font: 1.4rem var(--serif); color: var(--ink); margin: .4rem 0; }
+.specimen dl { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.5fr); gap: .5rem 1rem; border-block: 1px dashed var(--line); padding-block: .75rem; }
+.specimen dt { font-weight: 600; overflow-wrap: anywhere; }
+.specimen dd { margin: 0; }
+.specimen dd span { display: block; color: var(--muted); font-size: .86rem; }
+@media(max-width:450px){.specimen dl { display:block } .specimen dd + dt { margin-top:.65rem } }

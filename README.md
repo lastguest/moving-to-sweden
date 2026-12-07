@@ -27,3 +27,9 @@ Verifica editoriale sulle fonti amministrative al 7 dicembre 2026. I requisiti d
 ## Cartografia
 
 La carta schematica della Svezia usa i confini in pubblico dominio di [Natural Earth, scala 1:110m](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/). La risorsa SVG è inclusa localmente.
+
+## Revisione editoriale obbligatoria
+
+Per ogni nuovo argomento, identificare enti, abbreviazioni, parole svedesi e concetti tecnici in ciascuna lingua. Tradurli alla prima occorrenza o associare il passaggio in scripts/terms.py a una definizione breve in data/glossary.tsv con fonte primaria. Separare il significato dai requisiti personali. Controllare anche anteprime, landing, figure e checklist. Usare gli elementi details/summary nativi e verificare apertura da tastiera e tocco, con JavaScript disattivato. Inserire un piccolo esempio annotato se aiuta a riconoscere un documento o a prendere una decisione. Per facsimili usare dati fittizi inutilizzabili, un'etichetta di esempio e traduzioni accanto ai campi.
+
+Classificare ogni scheda come regola, consiglio o prassi. Le fonti informative ricevono il globo, i collegamenti diretti a operazioni un verbo e la freccia. Verificare il destinatario di ciascun link operativo senza inviare dati. Conservare le nove landing indicizzabili. Il sito rimane senza pubblicità. Prima di eventuali ricavi rivalutare condizioni di GitHub Pages, idoneità AdSense e obblighi di consenso, inclusi i requisiti Google sulla CMP per eventuali annunci personalizzati in SEE, Regno Unito e Svizzera.

@@ -2,6 +2,7 @@
 from pathlib import Path
 from html import escape
 from itertools import product
+from terms import PASSAGES, icon
 from seo import entrance, metadata, discovery, public
 from urllib.parse import quote
 from diagrams import merge_figure, admin_figure
@@ -20,6 +21,24 @@ def rows(name):
 
 COPY = {r[0]: dict(zip(LANG, r[1:], strict=True)) for name in ("text", "life", "social", "updates", "deadlines", "interface") for r in rows(name)}
 SOURCES = {key: (name, url) for key, name, url in rows("sources")}
+
+GLOSSARY = {term: (source, dict(zip(LANG, meanings, strict=True)))
+            for term,source,*meanings in rows("glossary")}
+
+def source_link(key):
+    label, url = SOURCES[key]
+    return f'<a class="reference" href="{escape(url, quote=True)}">{icon("reference")}{escape(label)}</a>'
+
+def glossary(key, lang):
+    terms = PASSAGES.get(key, ())
+    if not terms:
+        return ""
+    label = COPY["coordlabel" if key == "register" else "terms"][lang]
+    definitions = []
+    for term in terms:
+        source, translations = GLOSSARY[term]
+        definitions.append(f'<dt>{escape(term)}</dt><dd>{escape(translations[lang])} {source_link(source)}</dd>')
+    return f'<details class="gloss" data-passage="{key}"><summary>{escape(label)}</summary><dl>{"".join(definitions)}</dl></details>'
 
 def languages(c):
     return list(dict.fromkeys(["en", COUNTRIES[c]]))
@@ -46,19 +65,38 @@ def page(c, h, s, l):
         return f'<label>{t(key)}<select id="{key}">{options}</select></label>'
 
     def item(kind, key, *sources):
-        links = " · ".join(f'<a href="{escape(SOURCES[k][1], quote=True)}">{escape(SOURCES[k][0])}</a>' for k in sources)
-        return f'<article><b>{t(kind)}</b><p>{t(key)}</p><small>{links}</small></article>'
+        links = " · ".join(source_link(k) for k in sources)
+        booking = ""
+        if key == "register":
+            booking = f'<p><a class="action" href="https://ssc.nemoq.se/booking/booking/index/ssc">{icon("action")}{t("booking")}</a></p>'
+        if key == "digital":
+            destinations = {"Kivra":"https://accounts.kivra.com/register/user?locale=en",
+                            "Min myndighetspost":"https://minmyndighetspost.se/omdinbrevlada/skaffabrevlada.4.48f32b51197944adb233ed.html"}
+            booking = "<p>" + " · ".join(f'<a class="action" href="{url}">{icon("action")}{t("mailaction")} · {name}</a>' for name,url in destinations.items()) + "</p>"
+        return f'<article class="callout {kind}"><b>{t(kind)}</b><p>{t(key)}</p><small>{links}</small>{glossary(key,l)}{booking}</article>'
+
 
     sections = {}
     sections["departure"] = item("tip", c+"note", c)
     rights = {"choose": ("pending", []), "eu": ("eutext", ["eu"]), "ch": ("chtext", ["ch"]), "other": ("othertext", ["other","card"]), "uk": ("uktext", ["uk","card"]), "wa": ("watext", ["uk"]), "nordic": ("nordictext", ["register"])}
     msg, refs = rights[s]
     sections["rights"] = item("rule" if refs else "tip", msg, *refs)
-    sections["arrival"] = item("rule","register","register") + item("tip","bank","bank") + item("tip","health","health") + item("tip","tax","register") + item("practice","queue") + item("rule","benefits","benefits")
+    swish_example = f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("swishdemo")}</h3></figcaption><dl><dt lang="sv">Mottagare</dt><dd>{t("fiction")} · {t("payee")}</dd><dt lang="sv">Belopp</dt><dd>85 SEK · {t("amount")}</dd></dl></figure>'
+    sections["arrival"] = item("rule","register","register","coord") + item("tip","bank","bank") + item("tip","swish","swish") + swish_example + item("tip","health","health") + item("tip","tax","register") + item("tip","digital","mailbox","kivra","myndpost") + item("practice","queue") + item("rule","benefits","benefits")
     stages = "".join(f"<li>{stage}</li>" for stage in t("flow").split(" → "))
+    invoice_fields = [("Betalningsmottagare","payee",t("fiction")),("Belopp","amount","240 SEK"),
+                      ("Förfallodatum","date","20XX–MM–DD"),("Bankgiro","recipient","XXX–XXXX"),
+                      ("OCR / referensnummer","reference","XXXX XXXX")]
+    invoice_rows = "".join(f'<dt lang="sv">{sw}</dt><dd><strong>{value}</strong><span>{t(label)}</span></dd>' for sw,label,value in invoice_fields)
+    example = f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("facsimile")}</h3></figcaption><dl>{invoice_rows}</dl>{source_link("invoice")} · {source_link("giro")}</figure>'
+    parking = f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("parkingdemo")}</h3></figcaption><dl><dt lang="sv">Parkeringsanmärkning</dt><dd>{t("publicnotice")}</dd><dt lang="sv">Kontrollavgift</dt><dd>{t("privatenotice")}</dd></dl>{source_link("privatepark")}</figure>'
+    parking_rows = "".join(f'<dt lang="sv">{sw}</dt><dd><strong>{value}</strong><span>{t(label)}</span></dd>' for sw,label,value in [
+        ("Betalningsmottagare","payee","Transportstyrelsen"),("Bankgiro","recipient","XXX–XXXX"),
+        ("OCR","reference","XXXX XXXX"),("Belopp","amount","XXX SEK"),("Förfallodatum","date","20XX–MM–DD")])
+    parking += f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("parkpay")}</h3></figcaption><dl>{parking_rows}</dl><p>{t("paysteps")}</p>{source_link("paypark")} · {source_link("polispark")}</figure>'
     sections["deadlines"] = (item("rule","filetax","filetax","late","correct")
         + item("rule","paypark","paypark","privatepark","penal")
-        + item("tip","bill","bill") + f'<ol class="timeline">{stages}</ol>'
+        + parking + item("tip","inboxdue","mailbox") + item("tip","bill","bill") + example + f'<ol class="timeline">{stages}</ol>'
         + item("rule","record","record"))
     if c == "it":
         sections["deadlines"] += item("rule","appealit","art203","art204","polispark")
@@ -75,9 +113,9 @@ def page(c, h, s, l):
     actions = [h+"task"]
     if h == "family":
         actions.extend(["leave", "child"])
-    sections["tasks"] = "".join(f'<label class="task"><input type="checkbox"><span>{t(a)}</span></label>' for a in actions)
+    sections["tasks"] = "".join(f'<label class="task"><input type="checkbox"><span>{t(a)}</span></label>{glossary(a,l)}' for a in actions)
     if h == "family":
-        sections["tasks"] += " · ".join(f'<a href="{SOURCES[k][1]}">{SOURCES[k][0]}</a>' for k in ["family","leave"])
+        sections["tasks"] += " · ".join(source_link(k) for k in ["family","leave"])
     filters = field("country",COUNTRIES,c) + field("house",HOUSE,h) + field("status",STATUS,s) + field("lang",languages(c),l,NAMES)
     nav = "".join(f'<a href="#{k}">{t(k)}</a>' for k in sections)
     content = "".join(f'<section id="{k}"><h2>{t(k)}</h2>{v}</section>' for k,v in sections.items())
@@ -90,7 +128,7 @@ def page(c, h, s, l):
 <a class="skip" href="#guide">{t("skip")}</a>{masthead(c,l,h,s)}
 <main><div class="guide-head"><div class="rubric">{t("edition")} / {t(c)}</div><h1>{t("title")}</h1><p class="profile">{t(h)} · {t(s)}</p></div><details class="settings"><summary>{t("edit")}</summary><form id="filters">{filters}<button>{t("apply")} →</button></form></details>
 <noscript><a href="routes.html">All guides / Tutte le guide / Guías / Guides / Leitfäden</a></noscript>
-<div class="layout" id="guide"><aside><details class="toc" open><summary>{t("contents")}</summary><nav>{nav}</nav></details></aside><div class="reading">{content}</div></div></main><footer><p><a href="{mail}">{share_label}</a></p>{t("review")} · <time datetime="2026-12-07">2026-12-07</time><p>{t("notice")}</p></footer></html>'''
+<div class="layout" id="guide"><aside><details class="toc" open><summary>{t("contents")}</summary><nav>{nav}</nav></details></aside><div class="reading">{content}</div></div></main><footer><p><a href="{mail}">{icon("action")}{share_label}</a></p>{t("review")} · <time datetime="2026-12-07">2026-12-07</time><p>{t("notice")}</p></footer></html>'''
 
 def build():
     OUT.mkdir(exist_ok=True)
@@ -119,11 +157,11 @@ def build():
         section = {"it":"deadlines","gb":"rights","de":"arrival","es":"arrival","fr":"tasks"}[c]
         family = "family" if c == "fr" else "solo"
         authority, address = SOURCES[source_key]
-        highlight = f'<section><h2>{COPY[section][l]}</h2><p>{escape(COPY[focus][l])}</p><a href="{address}">{authority}</a> · <a href="{filename(c,family,status,l)}#{section}">{COPY["apply"][l]}</a></section>'
+        highlight = f'<section><h2>{COPY[section][l]}</h2><p>{escape(COPY[focus][l])}</p>{source_link(source_key)}{glossary(focus,l)} · <a href="{filename(c,family,status,l)}#{section}">{COPY["apply"][l]}</a></section>'
         countries = "".join(f'<li><strong>{COPY[origin][l]}</strong> ' + " / ".join(f'<a href="{entrance(origin,code)}" lang="{code}">{NAMES[code]}</a>' for code in languages(origin)) + '</li>' for origin in COUNTRIES)
         (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{head}<link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#paths">{COPY["skip"][l]}</a>{masthead(c,l)}<main>
-<div class="cover"><div><div class="rubric">{COPY["edition"][l]} / {COPY[c][l]}</div><h1>{escape(title)}</h1><p class="deck">{escape(description)}</p></div><img src="assets/sweden.svg" alt="Kiruna · Stockholm · Malmö" width="330" height="300"></div>
-<div class="entries"><section id="paths"><h2>{COPY["house"][l]}</h2><ul class="pathlist">{routes}</ul><p class="note">{COPY["pending"][l]}</p></section><div class="brief"><section><h2>{COPY["departure"][l]}</h2><p>{escape(local)}</p><a href="{escape(source,quote=True)}">{escape(name)}</a></section>{highlight}</div></div>
+<div class="cover"><div><div class="rubric">{COPY["edition"][l]} / {COPY[c][l]}</div><h1>{escape(title)}</h1><p class="deck">{escape(description)}</p>{glossary("intro-"+c,l)}</div><img src="assets/sweden.svg" alt="Kiruna · Stockholm · Malmö" width="330" height="300"></div>
+<div class="entries"><section id="paths"><h2>{COPY["house"][l]}</h2><ul class="pathlist">{routes}</ul><p class="note">{COPY["pending"][l]}</p></section><div class="brief"><section><h2>{COPY["departure"][l]}</h2><p>{escape(local)}</p>{source_link(c)}{glossary(c+"note",l)}</section>{highlight}</div></div>
 </main><footer><h2>{COPY["otherguides"][l]}</h2><ul class="origins">{countries}</ul></footer></body></html>''')
     discovery(OUT,[entrance(c,l) for c,l in LANDINGS])
     (OUT/"assets").mkdir(exist_ok=True)

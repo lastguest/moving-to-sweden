@@ -46,6 +46,27 @@ class GuideTest(unittest.TestCase):
                         elif not url.startswith(("https://","mailto:")):
                             self.assertTrue((OUT/url).is_file())
 
+    def test_editorial_terms(self):
+        from build import glossary, GLOSSARY, SOURCES, LANG
+        from terms import PASSAGES
+        build()
+        for key, terms in PASSAGES.items():
+            for lang in LANG:
+                markup = glossary(key,lang)
+                self.assertIn("<summary>",markup)
+                for term in terms:
+                    source, definitions = GLOSSARY[term]
+                    self.assertIn(SOURCES[source][1],markup)
+                    self.assertIn(definitions[lang],markup)
+        for c in COUNTRIES:
+            for lang in languages(c):
+                page = (OUT/filename(c,"family","other",lang)).read_text()
+                for key in ["register","health","familytask","digital","bill","paypark"]:
+                    self.assertIn(f'data-passage="{key}"',page)
+                for text in ["Samordningsnummer","XXX–XXXX","Swish","Min myndighetspost",'class="callout tip"','class="callout practice"','class="callout rule"']:
+                    self.assertIn(text,page)
+                self.assertIn(COPY["coordlabel"][lang],page)
+
     def test_search_entrances(self):
         from xml.etree import ElementTree
         from seo import public, entrance
