@@ -55,7 +55,21 @@ select,button { font: inherit; min-height: 2.8rem; border: 1px solid #808b80; bo
 select { display: block; width: 100%; margin-top: .3rem; padding: .4rem; background: #fffef7; color: var(--ink); }
 button { cursor: pointer; background: var(--green); color: white; padding-inline: 1.15rem; }
 .layout { display: grid; grid-template-columns: minmax(12rem,1fr) minmax(0,3fr); gap: clamp(2rem,6vw,6rem); padding: 2rem 0; }
-aside { align-self: start; position: sticky; top: 1rem; }
+aside { align-self: start; }
+@media (min-width: 701px) {
+  .layout > aside {
+    --toc-top: max(1rem, env(safe-area-inset-top));
+    --toc-bottom: max(1rem, env(safe-area-inset-bottom));
+    position: sticky;
+    top: var(--toc-top);
+    max-height: calc(100vh - var(--toc-top) - var(--toc-bottom));
+    max-height: calc(100dvh - var(--toc-top) - var(--toc-bottom));
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    padding: .2rem;
+    scroll-padding-block: .25rem;
+  }
+}
 .toc nav, .reading { counter-reset: chapter; }
 .toc nav a { color: var(--ink); display: flex; align-items: baseline; gap: .55rem; text-decoration: none; padding: .34rem .45rem; line-height: 1.4; font-size: .93rem; }
 .toc nav a::before, .reading section > h2::before { counter-increment: chapter; content: counter(chapter, decimal-leading-zero); font: 650 .72rem var(--sans); letter-spacing: .05em; color: var(--green); }
