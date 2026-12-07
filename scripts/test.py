@@ -36,7 +36,7 @@ class GuideTest(unittest.TestCase):
                     parsed.feed(html)
                     self.assertEqual(parsed.lang,l)
                     self.assertEqual(parsed.selected,[c,h,s,l])
-                    prose = unescape(re.sub(r'<[^>]+>', '', re.sub(r'<span class="sr-only">.*?</span>','',html)))
+                    prose = unescape(re.sub(r'<[^>]+>', '', re.sub(r'<sup aria-hidden="true"> †</sup>','',html)))
                     self.assertIn(COPY[h+"task"][l], prose)
                     self.assertEqual(COPY["child"][l] in prose,h=="family")
                     self.assertIn(COPY[c+"note"][l],prose)
@@ -58,6 +58,7 @@ class GuideTest(unittest.TestCase):
                 body = section.split('</section>')[0]
                 targets = re.findall(r'class="term-ref" href="#([^"]+)',body)
                 if targets:
+                    self.assertEqual(len(targets),body.count('<sup aria-hidden="true"> †</sup>'))
                     self.assertEqual(body.count('class="chapter-gloss"'),1)
                     self.assertIn(f'<h4>{TITLE[lang]}</h4>',body)
                     for target in set(targets):

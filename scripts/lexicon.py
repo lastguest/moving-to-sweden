@@ -2,7 +2,7 @@
 import re
 from html import escape
 from functools import lru_cache
-from terms import PASSAGES, icon
+from terms import PASSAGES
 
 TITLE = dict(en="Glossary", it="Glossario", es="Glosario", fr="Glossaire", de="Glossar")
 BRANDS = {"BankID", "1177", "SEK", "EU", "AIRE", "Abmeldung",
@@ -36,7 +36,7 @@ def annotate(fragment, chapter, lang, definitions, source_link):
         if term is None:
             return label
         used[term] = None
-        return f'<a class="term-ref" href="#{target(term)}">{label}{icon("term")}<span class="sr-only"> ({TITLE[lang]})</span></a>'
+        return f'<a class="term-ref" href="#{target(term)}" aria-label="{escape(word,quote=True)} ({TITLE[lang]})">{label}<sup aria-hidden="true"> †</sup></a>'
     parts = re.split(r'(<[^>]+>)',fragment)
     blocked = None
     for n,part in enumerate(parts):
