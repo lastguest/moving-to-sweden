@@ -104,8 +104,19 @@ def build():
         local = COPY[c+"note"][l]
         name, source = SOURCES[c]
         routes = "".join(f'<li><a href="{filename(c,h,"choose",l)}">{COPY[h][l]}</a></li>' for h in HOUSE)
+        focus, status, source_key = {
+            "it": ("appealit","choose","polispark"),
+            "gb": ("watext","wa","uk"),
+            "de": ("register","choose","register"),
+            "es": ("bank","choose","bank"),
+            "fr": ("familytask","choose","family"),
+        }[c]
+        section = {"it":"deadlines","gb":"rights","de":"arrival","es":"arrival","fr":"tasks"}[c]
+        family = "family" if c == "fr" else "solo"
+        authority, address = SOURCES[source_key]
+        highlight = f'<section><h2>{COPY[section][l]}</h2><p>{escape(COPY[focus][l])}</p><a href="{address}">{authority}</a> · <a href="{filename(c,family,status,l)}#{section}">{COPY["apply"][l]}</a></section>'
         other = " · ".join(f'<a lang="{code}" href="{entrance(origin,code)}">{escape(label)}</a>' for (origin,code),(label,_) in LANDINGS.items() if (origin,code)!=(c,l))
-        (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{head}<link rel="stylesheet" href="style.css"></head><body><header><span class="flag" aria-hidden="true"></span>Moving to Sweden</header><main><div class="hero"><h1>{escape(title)}</h1><p>{escape(description)}</p></div><section><h2>{COPY["departure"][l]}</h2><p>{escape(local)}</p><a href="{escape(source,quote=True)}">{escape(name)}</a></section><section><h2>{COPY["house"][l]}</h2><p>{COPY["pending"][l]}</p><ul>{routes}</ul></section><nav aria-label="{COPY["country"][l]}">{other}</nav></main></body></html>''')
+        (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{head}<link rel="stylesheet" href="style.css"></head><body><header><span class="flag" aria-hidden="true"></span>Moving to Sweden</header><main><div class="hero"><h1>{escape(title)}</h1><p>{escape(description)}</p></div><section><h2>{COPY["departure"][l]}</h2><p>{escape(local)}</p><a href="{escape(source,quote=True)}">{escape(name)}</a></section><section><h2>{COPY["house"][l]}</h2><p>{COPY["pending"][l]}</p><ul>{routes}</ul></section>{highlight}<nav aria-label="{COPY["country"][l]}">{other}</nav></main></body></html>''')
     discovery(OUT,[entrance(c,l) for c,l in LANDINGS])
     for name in ["style.css", "guide.js"]:
         (OUT/name).write_bytes((ROOT/name).read_bytes())
