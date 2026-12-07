@@ -240,7 +240,7 @@ def build():
 
 <div class="front-spread"><div class="front-title"><h1>{escape(title)}</h1><p class="front-subtitle">Per orientarsi, trasferirsi e vivere in Svezia, partendo dall’Italia.</p><p>{t("frontintro")}</p><p>{t("frontdetail")}</p></div>
 <img class="front-map" src="assets/italia-svezia.svg" alt="Carta del percorso dall’Italia alla Svezia" width="290" height="365">
-<section id="paths"><h2>{t("house")}</h2><ul class="house-links">{routes}</ul></section></div>
+<section id="paths"><h2>Consulta la guida</h2><ul class="house-links">{routes}</ul></section></div>
 </main></div><footer>{t("frontnotice")}</footer></body></html>''')
     discovery(OUT,[entrance(c,l) for c,l in LANDINGS])
     (OUT/"assets").mkdir(exist_ok=True)
