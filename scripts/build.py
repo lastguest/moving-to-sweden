@@ -147,6 +147,7 @@ def page(c, h, s, l):
     cues = item("tip","reserveit") if c == "it" else ""
     sections["social"] = [
         ("friends",invites), ("boundaries",cues + item("tip","space") + item("tip","privacy")),
+        ("farmstand",item("practice","farmcustom","farmexample") + item("tip","farmpay") + f'<a href="#payments">Swish · {t("payments")}</a>'),
         ("outdoors",item("rule","outdooraccess","outdoorcode","outdoorcamp") + item("tip","outdoorplan","outdoorreserve","outdoorcode"))]
     merge = item("rule","merge","trafik")
     if c == "it":
