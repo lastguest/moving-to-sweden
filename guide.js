@@ -12,13 +12,14 @@ const aliases = {
   recovery: 'multe insolute recupero crediti',
   driving: 'multe velocità autovelox precedenza',
   identity: 'numero di coordinamento samordningsnummer anagrafe',
+  returns: 'pant pantautomat pantkvitto vuoti deposito cauzione',
   settlement: 'conguaglio tasse rimborso fiscale'
 };
 const index = [...topics.querySelectorAll('a')].map(link => {
   const target = document.getElementById(link.hash.slice(1));
   const title = link.textContent.trim();
   const group = link.closest('details')?.querySelector('summary').textContent || '';
-  return {link, title, group, key: normalize(title), text: normalize(target.textContent + ' ' + (aliases[target.id] || ''))};
+  return {link, title, group, key: normalize(title), tokens: normalize([title, target.innerText, aliases[target.id] || ''].join(' ')).split(/[^\p{L}\p{N}]+/u)};
 });
 function highlight() {
   nav.querySelectorAll('a').forEach(link => {
@@ -38,7 +39,7 @@ function search() {
   results.replaceChildren();
   status.textContent = '';
   if (!searching) return;
-  const matches = index.filter(entry => words.every(word => entry.text.includes(word) || entry.key.includes(word)));
+  const matches = index.filter(entry => words.every(word => entry.tokens.some(token => token.startsWith(word))));
   matches.sort((a,b) => Number(words.every(w => b.key.includes(w))) - Number(words.every(w => a.key.includes(w))));
   for (const entry of matches) {
     const result = entry.link.cloneNode(true);

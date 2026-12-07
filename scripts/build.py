@@ -219,7 +219,7 @@ def page(c, h, s, l):
     share_label = {"en":"Share this guide by email","it":"Condividi la guida via email","es":"Compartir la guía por correo","fr":"Partager le guide par courriel","de":"Leitfaden per E-Mail teilen"}[l]
     mail = "mailto:?subject=" + quote(title) + "&amp;body=" + quote(public(filename(c,h,s,l)),safe="")
     return f'''<!doctype html><html lang="{l}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-{meta}{HEAD_ASSETS}<script defer src="guide.js?v=2"></script>
+{meta}{HEAD_ASSETS}<script defer src="guide.js?v=3"></script>
 {MAP_WATERMARK}<a class="skip" href="#guide">{t("skip")}</a>{masthead(c,l,h,s)}
 <main><div class="guide-head"><div class="rubric">{t("edition")} / {t(c)}</div><h1>{t("title")}</h1><p class="profile">{t(h)} · {t(s)}</p></div><details class="settings"><summary>{t("edit")}</summary>{filters}</details>
 
