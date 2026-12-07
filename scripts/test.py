@@ -67,6 +67,20 @@ class GuideTest(unittest.TestCase):
                     self.assertIn(text,page)
                 self.assertIn(COPY["coordlabel"][lang],page)
 
+    def test_motorway_comparison(self):
+        from merge import SCENES
+        from build import LANG, page
+        for country,language in zip(["gb","it","es","fr","de"],LANG):
+            markup = page(country,"solo","eu",language)
+            self.assertIn('id="motorway-merge"',markup)
+            self.assertEqual(markup.count('class="merge-player" hidden'),2)
+            for key in ["mi2","mi3","ms2","ms3","mcaution"]:
+                self.assertIn(COPY[key][language],markup)
+        for country,(a,y,b) in [(k,v[-1]) for k,v in SCENES.items()]:
+            self.assertEqual(y,44)
+            self.assertEqual(a<b,country=="it")
+            self.assertGreater(abs(a-b),33)
+
     def test_search_entrances(self):
         from xml.etree import ElementTree
         from seo import public, entrance

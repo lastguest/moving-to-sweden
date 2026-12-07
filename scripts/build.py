@@ -5,7 +5,8 @@ from itertools import product
 from terms import PASSAGES, icon
 from seo import entrance, metadata, discovery, public
 from urllib.parse import quote
-from diagrams import merge_figure, admin_figure, building_plate, payment_plate
+from merge import merge_figure
+from diagrams import admin_figure, building_plate, payment_plate
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
@@ -19,7 +20,7 @@ def rows(name):
     lines = (ROOT / "data" / (name + ".tsv")).read_text().splitlines()
     return [line.split("\t") for line in lines if line and not line.startswith("#")]
 
-COPY = {r[0]: dict(zip(LANG, r[1:], strict=True)) for name in ("text", "life", "social", "updates", "deadlines", "interface") for r in rows(name)}
+COPY = {r[0]: dict(zip(LANG, r[1:], strict=True)) for name in ("text", "life", "social", "updates", "deadlines", "interface", "merge") for r in rows(name)}
 SOURCES = {key: (name, url) for key, name, url in rows("sources")}
 
 GLOSSARY = {term: (source, dict(zip(LANG, meanings, strict=True)))
@@ -131,7 +132,8 @@ def page(c, h, s, l):
     sections["road"] += item("rule","merge","trafik")
     if c == "it":
         sections["road"] += item("tip","mergeit","aci","trafik")
-        sections["road"] += merge_figure(l)
+    sections["road"] += merge_figure(t)
+    sections["road"] += source_link("aci") + " · " + source_link("trafik")
     sections["arrival"] = admin_figure(l) + sections["arrival"]
     caption = t("cross")
     bars = "".join(f'<rect x="180" y="{y}" width="28" height="6" fill="#ffffff"/>' for y in range(25,79,11))

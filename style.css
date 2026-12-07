@@ -145,3 +145,15 @@ footer h2 { font-size: 1.4rem; }
 .phone dt { font-size:.78rem; color:var(--muted); }
 .phone dd { margin:.05rem 0 .55rem; font-weight:600; }
 .phone small { display:block; text-align:center; border-top:1px solid var(--line); padding-top:.6rem; }
+.merge-plate {padding:1rem;background:var(--paper)}
+.merge-plate h3,.merge-case h4 {font:normal 1.45rem/1.25 var(--serif);margin:.4rem 0 .65rem;color:var(--ink)}
+.merge-case {border-top:1px solid var(--line);margin-top:1.2rem;padding-top:.5rem}
+.merge-case h4 {font-size:1.2rem;font-weight:600}
+.merge-case ol {list-style:none;padding:0;margin:1rem 0}
+.merge-case li {display:grid;grid-template-columns:1.5rem minmax(0,1fr);gap:.35rem .5rem;margin-block:1rem}
+.merge-case li span {font-weight:bold;color:var(--green)}
+.merge-case svg {width:100%;max-width:28rem}
+.merge-case li svg {grid-column:2}
+.merge-player {background:#eef0e6;padding:.65rem}
+.merge-player output {font-variant-numeric:tabular-nums;font-size:.9rem}
+@media (prefers-reduced-motion: reduce) { .merge-player { display:none; } }
