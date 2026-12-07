@@ -231,20 +231,16 @@ def build():
             target = entrance(origin, "en" if l == "en" else local)
             current = ' aria-current="page"' if origin == c else ''
             country_links.append(f'<a href="{target}"{current}>{t(origin)}</a>')
-        households = "".join(f'<label><input type="radio" name="house" value="{h}" required> {t(h)}</label>' for h in HOUSE)
-        statuses = "".join(f'<option value="{status}">{t("later" if status=="choose" else status)}</option>' for status in STATUS)
         routes = "".join(f'<li><a href="{filename(c,h,"choose",l)}">{t(h)}</a></li>' for h in HOUSE)
-        (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}<link rel="stylesheet" href="style.css"><script defer src="landing.js"></script></head><body><a class="skip" href="#paths">{t("skip")}</a>{masthead(c,l)}<main class="front">
+        (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}<link rel="stylesheet" href="style.css"></head><body><div class="front-sheet"><a class="skip" href="#paths">{t("skip")}</a>{masthead(c,l)}<main class="front">
 <nav class="country-tabs" aria-label="{t("country")}"><strong>{t("country")}</strong>{"".join(country_links)}</nav>
-<div class="front-spread"><div class="front-title"><h1>{escape(title)}</h1><p>{t("frontintro")}</p></div>
+<div class="front-spread"><div class="front-title"><h1>{escape(title)}</h1><p>{t("frontintro")}</p><p>{t("frontdetail")}</p></div>
 <img class="front-map" src="assets/sweden.svg" alt="Kiruna · Stockholm · Malmö" width="330" height="300">
-<section id="paths"><form id="guide-picker" data-origin="{c}" hidden><fieldset><legend>{t("house")}</legend><div class="house-options">{households}</div></fieldset>
-<div class="picker-actions"><label>{t("status")}<select name="status">{statuses}</select></label><button>{t("apply")} →</button></div></form>
-<noscript><h2>{t("house")}</h2><ul class="pathlist">{routes}</ul><a href="routes.html">{t("status")}</a></noscript></section></div>
-</main><footer>{t("frontnotice")}</footer></body></html>''')
+<section id="paths"><h2>{t("house")}</h2><ul class="house-links">{routes}</ul></section></div>
+</main></div><footer>{t("frontnotice")}</footer></body></html>''')
     discovery(OUT,[entrance(c,l) for c,l in LANDINGS])
     (OUT/"assets").mkdir(exist_ok=True)
-    for name in ["style.css", "guide.js","landing.js","assets/sweden.svg"]:
+    for name in ["style.css", "guide.js","assets/sweden.svg"]:
         (OUT/name).write_bytes((ROOT/name).read_bytes())
 
 if __name__ == "__main__":

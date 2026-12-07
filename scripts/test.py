@@ -104,6 +104,9 @@ class GuideTest(unittest.TestCase):
         for c,l in LANDINGS:
             page = (OUT/entrance(c,l)).read_text()
             self.assertIn(f'rel="canonical" href="{public(entrance(c,l))}"',page)
+            self.assertNotIn("<form",page)
+            for household in HOUSE:
+                self.assertIn(f'href="{filename(c,household,"choose",l)}"',page)
             self.assertNotIn("noindex",page)
             for code in languages(c):
                 self.assertIn(f'hreflang="{code}" href="{public(entrance(c,code))}"',page)
