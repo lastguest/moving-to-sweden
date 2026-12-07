@@ -234,7 +234,8 @@ def build():
         head = metadata(title,description,path,l,{})
         def t(key):
             return escape(COPY[key][l])
-        routes = "".join(f'<li><a href="{filename(c,h,"choose",l)}">{t(h)}</a></li>' for h in HOUSE)
+        labels = {"solo":"Da solo o da sola","couple":"In coppia senza figli","family":"In famiglia con figli"}
+        routes = "".join(f'<li><a href="{filename(c,h,"choose",l)}">{labels[h]} <span aria-hidden="true">→</span></a></li>' for h in HOUSE)
         (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}<link rel="stylesheet" href="style.css"></head><body><div class="front-sheet"><a class="skip" href="#paths">{t("skip")}</a><header class="mast"><span class="brand">Italia → Svezia</span></header><main class="front">
 
 <div class="front-spread"><div class="front-title"><h1>{escape(title)}</h1><p class="front-subtitle">Per orientarsi, trasferirsi e vivere in Svezia, partendo dall’Italia.</p><p>{t("frontintro")}</p><p>{t("frontdetail")}</p></div>
