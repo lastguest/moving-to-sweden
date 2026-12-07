@@ -105,7 +105,8 @@ def page(c, h, s, l):
              ("Pant","deposit"),("Återvinningscentral","centre")]
     sorting = "".join(f'<dt lang="sv">{word}</dt><dd>{t(meaning)}</dd>' for word,meaning in signs)
     sections["home"] += item("practice","laundry","wash") + item("tip","punctual") + item("practice","wastehome","chute")
-    sections["home"] += f'<figure class="specimen"><figcaption><h3>{t("sorting")}</h3></figcaption><dl>{sorting}</dl>{source_link("waste")}</figure>'
+    building = f'<svg viewBox="0 0 360 120" role="img" aria-labelledby="building-title building-desc"><title id="building-title">{t("building")}</title><desc id="building-desc">{t("wastehome")}</desc><g fill="none" stroke="#50655c" stroke-width="2"><path d="M8 88h342M16 87V19h153v68M16 49h142m-85 38V31h24v55m-21-46h16m-16 22h16M206 88V54l50-20 49 20v34m-63 0V62h27v26"/><path d="M22 83h8v-7h8v-7h8v-7h8" /></g><text x="8" y="108">{t("inlet")}</text><text x="205" y="108">{t("room")}</text></svg>'
+    sections["home"] += f'<figure class="specimen"><figcaption><h3>{t("sorting")}</h3></figcaption>{building}<p>{t("building")}</p><dl>{sorting}</dl>{source_link("waste")}</figure>'
     sections["road"] = item("rule","priority","priority") + item("rule","speed","speed") + item("rule","winter","winter","belt") + item("tip","park","park","fog") + item("rule","licence","licence")
     sections["road"] += item("rule","merge","trafik")
     if c == "it":
