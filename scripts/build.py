@@ -21,7 +21,7 @@ def rows(name):
     lines = (ROOT / "data" / (name + ".tsv")).read_text().splitlines()
     return [line.split("\t") for line in lines if line and not line.startswith("#")]
 
-COPY = {r[0]: dict(zip(LANG, r[1:], strict=True)) for name in ("text", "life", "social", "updates", "deadlines", "interface", "merge") for r in rows(name)}
+COPY = {r[0]: dict(zip(LANG, r[1:], strict=True)) for name in ("text", "life", "social", "updates", "deadlines", "interface", "merge", "chapters") for r in rows(name)}
 SOURCES = {key: (name, url) for key, name, url in rows("sources")}
 
 GLOSSARY = {term: (source, dict(zip(LANG, meanings, strict=True)))
@@ -96,7 +96,12 @@ def page(c, h, s, l):
     phone = f'<div class="phone"><span>Swish</span><strong>{t("verify")}</strong><dl><dt lang="sv">Mottagare</dt><dd>{t("fiction")}</dd><dt lang="sv">Belopp</dt><dd>85 SEK</dd></dl><small>Mobile BankID</small></div>'
     swish_example = swish_example.replace("<dl>",phone+"<dl>",1).replace(t("sample"),t("mockup"))
     swish_example += store_links(apps[0]) + f'<details class="gloss"><summary>{t("apphelp")}</summary><p>{t("storecheck")}</p><ul>'+ "".join(f'<li>{store_links(app)}</li>' for app in apps[1:]) + f'</ul><p>{t("region")}</p>{source_link("appleregion")} · {source_link("playregion")}</details>'
-    sections["arrival"] = item("rule","register","register","coord") + item("tip","sim","prepaid") + item("tip","keepnumber","port","bank") + item("tip","bank","bank") + item("tip","swish","swish") + swish_example + item("tip","health","health") + item("tip","tax","register") + item("tip","digital","mailbox","kivra","myndpost") + item("practice","queue") + item("rule","benefits","benefits")
+    sections["arrival"] = [
+        ("identity", admin_figure(l) + item("rule","register","register","coord")),
+        ("mobile", item("tip","sim","prepaid") + item("tip","keepnumber","port","bank")),
+        ("payments", item("tip","bank","bank") + item("tip","swish","swish") + swish_example),
+        ("coverage", item("tip","health","health") + item("rule","benefits","benefits")),
+        ("mail", item("tip","digital","mailbox","kivra","myndpost") + item("practice","queue"))]
     stages = "".join(f"<li>{stage}</li>" for stage in t("flow").split(" → "))
     invoice_fields = [("Betalningsmottagare","payee",t("fiction")),("Belopp","amount","240 SEK"),
                       ("Förfallodatum","date","20XX–MM–DD"),("Bankgiro","recipient","XXX–XXXX"),
@@ -108,40 +113,51 @@ def page(c, h, s, l):
         ("Betalningsmottagare","payee","Transportstyrelsen"),("Bankgiro","recipient","XXX–XXXX"),
         ("OCR","reference","XXXX XXXX"),("Belopp","amount","XXX SEK"),("Förfallodatum","date","20XX–MM–DD")])
     parking += f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("parkpay")}</h3></figcaption>{payment_plate(t, parking=True)}<dl class="key-fields">{parking_rows}</dl><p>{t("paysteps")}</p>{source_link("paypark")} · {source_link("polispark")}</figure>'
-    sections["deadlines"] = (item("rule","filetax","filetax","late","correct")
-        + item("rule","paypark","paypark","privatepark","penal")
-        + parking + item("tip","inboxdue","mailbox") + item("tip","bill","bill") + example + f'<ol class="timeline">{stages}</ol>'
-        + item("rule","record","record"))
+    notices = item("rule","paypark","paypark","privatepark","penal") + parking
     if c == "it":
-        sections["deadlines"] += item("rule","appealit","art203","art204","polispark")
-    sections["home"] = item("tip","rent") + item("practice","custom") + item("tip","work")
+        notices += item("rule","appealit","art203","art204","polispark")
+    sections["deadlines"] = [
+        ("filing", item("tip","tax","register") + item("rule","filetax","filetax","late","correct")),
+        ("notices", notices),
+        ("bills", item("tip","inboxdue","mailbox") + item("tip","bill","bill") + example),
+        ("recovery", f'<ol class="timeline">{stages}</ol>' + item("rule","record","record"))]
     role_rows = "".join(f'<dt lang="sv">{name}</dt><dd>{t(key)}</dd>' for name,key in [
         ("Hyresrätt","ten1"),("Bostadsrätt","ten2"),("Äganderätt","ten3"),("Andrahandskontrakt","ten4")])
     roles = f'<figure class="specimen"><figcaption><h3>{t("roles")}</h3></figcaption><dl>{role_rows}</dl>{source_link("tenure")}</figure>'
-    housing = roles + item("rule","rentapproval","brflaw","tenure") + item("rule","rentlaw","privatelaw") + item("rule","protect","tenancy")
+    permissions = item("rule","rentapproval","brflaw","tenure")
     if c == "it":
-        housing += item("rule","rentitaly","italyrent")
-    sections["home"] = housing + sections["home"]
+        permissions += item("rule","rentitaly","italyrent")
     signs = [("Matavfall","food"),("Restavfall","residual"),("Förpackningar","packaging"),
              ("Pant","deposit"),("Återvinningscentral","centre")]
     sorting = "".join(f'<dt lang="sv">{word}</dt><dd>{t(meaning)}</dd>' for word,meaning in signs)
-    sections["home"] += item("practice","laundry","wash") + item("tip","punctual") + item("practice","wastehome","chute")
     building = building_plate(t)
-    sections["home"] += f'<figure class="specimen"><figcaption><h3>{t("sorting")}</h3></figcaption>{building}<p>{t("building")}</p><dl>{sorting}</dl>{source_link("waste")}</figure>'
-    sections["social"] = item("practice","fika","fika")
+    waste = f'<figure class="specimen"><figcaption><h3>{t("sorting")}</h3></figcaption>{building}<p>{t("building")}</p><dl>{sorting}</dl>{source_link("waste")}</figure>'
+    sections["home"] = [
+        ("findhome", roles + item("tip","rent")),
+        ("lease", item("rule","rentlaw","privatelaw") + item("rule","protect","tenancy")),
+        ("permissions", permissions),
+        ("washroom", item("practice","custom") + item("practice","laundry","wash")),
+        ("recycle", item("practice","wastehome","chute") + waste)]
+    sections["office"] = [
+        ("officebreak",item("practice","fika","fika")),
+        ("appointments",item("tip","punctual") + item("tip","work"))]
+    invites = item("tip","invite")
     if c == "it":
-        sections["social"] += item("practice","cafecmp","fika") + item("tip","reserveit")
-    sections["social"] += item("tip","space") + item("tip","privacy") + item("tip","invite")
-    sections["road"] = item("rule","priority","priority") + item("rule","speed","speed") + item("rule","winter","winter","belt") + item("tip","park","park","fog") + item("rule","licence","licence")
-    sections["road"] += item("rule","merge","trafik")
+        invites += item("practice","cafecmp","fika")
+    cues = item("tip","reserveit") if c == "it" else ""
+    sections["social"] = [
+        ("friends",invites), ("boundaries",cues + item("tip","space") + item("tip","privacy"))]
+    merge = item("rule","merge","trafik")
     if c == "it":
-        sections["road"] += item("tip","mergeit","aci","trafik")
-    sections["road"] += merge_figure(t)
-    sections["road"] += source_link("aci") + " · " + source_link("trafik")
-    sections["arrival"] = admin_figure(l) + sections["arrival"]
+        merge += item("tip","mergeit","aci","trafik")
+    merge += merge_figure(t) + source_link("aci") + " · " + source_link("trafik")
     caption = t("cross")
     bars = "".join(f'<rect x="180" y="{y}" width="28" height="6" fill="#ffffff"/>' for y in range(25,79,11))
-    sections["road"] += item("rule","cross","trafik") + f'<figure><svg viewBox="0 0 340 90" role="img" aria-labelledby="cross-title cross-desc"><title id="cross-title">{caption.split("→")[0]}</title><desc id="cross-desc">{caption}</desc><rect x="8" y="22" width="324" height="62" fill="#5d6b70"/><rect x="62" y="25" width="118" height="54" fill="#8b3f25"/>{bars}<text x="93" y="59" style="fill:white">10 m</text><path d="M224 51h76m-8 -6 8 6 -8 6" stroke="white" fill="none" stroke-width="3"/></svg><figcaption>{caption}</figcaption></figure>' + item("rule","clean","sign","clean")
+    parking_rules = item("rule","cross","trafik") + f'<figure><svg viewBox="0 0 340 90" role="img" aria-labelledby="cross-title cross-desc"><title id="cross-title">{caption.split("→")[0]}</title><desc id="cross-desc">{caption}</desc><rect x="8" y="22" width="324" height="62" fill="#5d6b70"/><rect x="62" y="25" width="118" height="54" fill="#8b3f25"/>{bars}<text x="93" y="59" style="fill:white">10 m</text><path d="M224 51h76m-8 -6 8 6 -8 6" stroke="white" fill="none" stroke-width="3"/></svg><figcaption>{caption}</figcaption></figure>' + item("rule","clean","sign","clean")
+    sections["road"] = [
+        ("prepare", item("rule","licence","licence") + item("rule","winter","winter","belt")),
+        ("driving", item("rule","priority","priority") + item("rule","speed","speed")),
+        ("enter", merge), ("parked", item("tip","park","park","fog") + parking_rules)]
     actions = [h+"task"]
     if h == "family":
         actions.extend(["leave", "child"])
@@ -149,8 +165,20 @@ def page(c, h, s, l):
     if h == "family":
         sections["tasks"] += " · ".join(source_link(k) for k in ["family","leave"])
     filters = field("country",COUNTRIES,c) + field("house",HOUSE,h) + field("status",STATUS,s) + field("lang",languages(c),l,NAMES)
-    nav = "".join(f'<a href="#{k}">{t(k)}</a>' for k in sections)
-    content = "".join(f'<section id="{k}"><h2>{t(k)}</h2>{chapter(v,k,l)}</section>' for k,v in sections.items())
+    for key,sub in [("departure","before"),("rights","basis"),("tasks","checklist")]:
+        sections[key] = [(sub,sections[key])]
+    nav, content = "", ""
+    for n,(key,groups) in enumerate(sections.items(),1):
+        entries, blocks = "", ""
+        if key == "social":
+            blocks = f'<p><a href="#office">{t("office")} →</a></p>'
+        for i,(sub,fragment) in enumerate(groups,1):
+            number = f"{n:02d}.{i}"
+            entries += f'<a href="#{sub}">{number} {t(sub)}</a>'
+            block = chapter(fragment,sub,l).replace("<h3>","<h4>").replace("</h3>","</h4>")
+            blocks += f'<div class="subchapter" id="{sub}"><h3><span>{number}</span> {t(sub)}</h3>{block}</div>'
+        nav += f'<details><summary>{n:02d} {t(key)}</summary><a href="#{key}">{t(key)}</a>{entries}</details>'
+        content += f'<section id="{key}"><h2>{t(key)}</h2>{blocks}</section>'
     title, description = LANDINGS[c,l]
     meta = metadata(f"{title} · {COPY[h][l]} · {COPY[s][l]}",description,filename(c,h,s,l),l)
     share_label = {"en":"Share this guide by email","it":"Condividi la guida via email","es":"Compartir la guía por correo","fr":"Partager le guide par courriel","de":"Leitfaden per E-Mail teilen"}[l]

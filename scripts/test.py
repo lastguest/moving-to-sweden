@@ -54,12 +54,12 @@ class GuideTest(unittest.TestCase):
         from lexicon import TITLE
         for c,lang in zip(["gb","it","es","fr","de"],LANG):
             html = page(c,"family","other",lang)
-            for section in html.split('<section id="')[1:]:
+            for section in html.split('<div class="subchapter" id="')[1:]:
                 body = section.split('</section>')[0]
                 targets = re.findall(r'class="term-ref" href="#([^"]+)',body)
                 if targets:
                     self.assertEqual(body.count('class="chapter-gloss"'),1)
-                    self.assertIn(f'<h3>{TITLE[lang]}</h3>',body)
+                    self.assertIn(f'<h4>{TITLE[lang]}</h4>',body)
                     for target in set(targets):
                         self.assertEqual(body.count(f'id="{target}"'),1)
             self.assertIn('<strong>',html)
