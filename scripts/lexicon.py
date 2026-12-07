@@ -19,7 +19,7 @@ betalningsmottagare förfallodatum referensnummer""".split()
 def matcher(terms):
     lookup = {alias.casefold(): term for term in terms for alias in [term,*term.split(" / ")]}
     lookup.update({k.casefold():v for k,v in ALIASES.items()})
-    for word in SWEDISH:
+    for word in [*SWEDISH,"inga barn","barnfritt","endast vuxna"]:
         lookup.setdefault(word.casefold(),None)
     return lookup, re.compile(r"(?<!\w)(?:"+"|".join(map(re.escape,sorted(lookup,key=len,reverse=True)))+r")(?!\w)",re.I)
 

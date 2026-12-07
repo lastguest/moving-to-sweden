@@ -135,7 +135,7 @@ def page(c, h, s, l):
     receipt = f'<figure class="pant-receipt"><figcaption>{t("pantdemo")}</figcaption><p>{t("pantbranch")}</p><p>{t("panttotal")} <strong>XX SEK</strong></p></figure>'
     deposit = item("tip","pantreturn","pantcode") + receipt + item("practice","pantoptions","pantshop","pantexpress")
     sections["home"] = [
-        ("findhome", roles + item("tip","rent")),
+        ("findhome", roles + item("tip","rent") + item("tip","occupants","roomad") + item("rule","housingbias","housingdo")),
         ("lease", item("rule","rentlaw","privatelaw") + item("rule","protect","tenancy")),
         ("permissions", permissions),
         ("washroom", item("practice","custom") + item("practice","laundry","wash")),
