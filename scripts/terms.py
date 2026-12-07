@@ -4,7 +4,6 @@ PASSAGES = {
     "bank": ("BankID", "Personnummer"),
     "health": ("Försäkringskassan", "1177 / vårdcentral", "EU-kort"),
     "swish": ("BankID",), "digital": ("Digital brevlåda","BankID","Personnummer"), "inboxdue": ("Digital brevlåda",),
-    "queue": ("Digital brevlåda",),
     "tax": ("Skatteverket",),
     "filetax": ("Anstånd / omprövning", "Digital brevlåda"),
     "benefits": ("Försäkringskassan", "Föräldrapenning", "EU / EES", "SEK"),

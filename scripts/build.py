@@ -97,11 +97,12 @@ def page(c, h, s, l):
     swish_example = swish_example.replace("<dl>",phone+"<dl>",1).replace(t("sample"),t("mockup"))
     swish_example += store_links(apps[0]) + f'<details class="gloss"><summary>{t("apphelp")}</summary><p>{t("storecheck")}</p><ul>'+ "".join(f'<li>{store_links(app)}</li>' for app in apps[1:]) + f'</ul><p>{t("region")}</p>{source_link("appleregion")} · {source_link("playregion")}</details>'
     sections["arrival"] = [
-        ("identity", admin_figure(l) + item("rule","register","register","coord")),
+        ("identity", admin_figure(l) + item("rule","register","register","coord") + item("practice","queue")),
         ("mobile", item("tip","sim","prepaid") + item("tip","keepnumber","port","bank")),
         ("payments", item("tip","bank","bank") + item("tip","swish","swish") + swish_example),
-        ("coverage", item("tip","health","health") + item("rule","benefits","benefits")),
-        ("mail", item("tip","digital","mailbox","kivra","myndpost") + item("practice","queue"))]
+        ("coverage", item("tip","health","health")),
+        ("allowances",item("rule","benefits","benefits")),
+        ("mail", item("tip","digital","mailbox","kivra","myndpost"))]
     stages = "".join(f"<li>{stage}</li>" for stage in t("flow").split(" → "))
     invoice_fields = [("Betalningsmottagare","payee",t("fiction")),("Belopp","amount","240 SEK"),
                       ("Förfallodatum","date","20XX–MM–DD"),("Bankgiro","recipient","XXX–XXXX"),
@@ -128,7 +129,7 @@ def page(c, h, s, l):
     if c == "it":
         permissions += item("rule","rentitaly","italyrent")
     signs = [("Matavfall","food"),("Restavfall","residual"),("Förpackningar","packaging"),
-             ("Pant","deposit"),("Återvinningscentral","centre")]
+             ("Återvinningscentral","centre")]
     sorting = "".join(f'<dt lang="sv">{word}</dt><dd>{t(meaning)}</dd>' for word,meaning in signs)
     building = building_plate(t)
     waste = f'<figure class="specimen"><figcaption><h3>{t("sorting")}</h3></figcaption>{building}<p>{t("building")}</p><dl>{sorting}</dl>{source_link("waste")}</figure>'
@@ -138,8 +139,10 @@ def page(c, h, s, l):
         ("findhome", roles + item("tip","brfcontact","brflaw","brfhost") + f'<a href="#permissions">{t("permissions") } →</a>' + item("tip","rent") + item("tip","occupants","roomad") + item("rule","housingbias","housingdo")),
         ("lease", item("rule","rentlaw","privatelaw") + item("rule","protect","tenancy")),
         ("permissions", permissions),
-        ("washroom", item("practice","custom") + item("practice","laundry","wash")),
-        ("recycle", item("practice","wastehome","chute") + waste + deposit)]
+        ("handover",item("practice","custom")),
+        ("washroom", item("practice","laundry","wash")),
+        ("recycle", item("practice","wastehome","chute") + waste),
+        ("returns",deposit)]
     sections["office"] = [
         ("officebreak",item("practice","fika","fika")),
         ("appointments",item("tip","punctual") + item("tip","work"))]
@@ -159,9 +162,9 @@ def page(c, h, s, l):
     bars = "".join(f'<rect x="180" y="{y}" width="28" height="6" fill="#ffffff"/>' for y in range(25,79,11))
     parking_rules = item("rule","cross","trafik") + f'<figure><svg viewBox="0 0 340 90" role="img" aria-labelledby="cross-title cross-desc"><title id="cross-title">{caption.split("→")[0]}</title><desc id="cross-desc">{caption}</desc><rect x="8" y="22" width="324" height="62" fill="#5d6b70"/><rect x="62" y="25" width="118" height="54" fill="#8b3f25"/>{bars}<text x="93" y="59" style="fill:white">10 m</text><path d="M224 51h76m-8 -6 8 6 -8 6" stroke="white" fill="none" stroke-width="3"/></svg><figcaption>{caption}</figcaption></figure>' + item("rule","clean","sign","clean")
     sections["road"] = [
-        ("prepare", item("rule","licence","licence") + item("rule","winter","winter","belt")),
+        ("prepare", item("rule","licence","licence") + item("rule","winter","winter","belt") + item("tip","visibility","fog")),
         ("driving", item("rule","priority","priority") + item("rule","speed","speed")),
-        ("enter", merge), ("parked", item("tip","park","park","fog") + parking_rules)]
+        ("enter", merge), ("parked", item("tip","park","park") + parking_rules)]
     actions = [h+"task"]
     if h == "family":
         actions.extend(["leave", "child"])

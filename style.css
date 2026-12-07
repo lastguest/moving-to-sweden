@@ -166,7 +166,8 @@ i[lang=sv],dt[lang=sv]{font-style:italic}
 .parking-slip .slip-pointers path,.parking-slip .slip-pointers circle{stroke:#454941;fill:#faf7e9}
 .parking-slip .slip-pointers text{font:bold 11px sans-serif}
 .subchapter{scroll-margin-top:1rem}
-.subchapter+.subchapter{margin-top:2.6rem;border-top:1px solid var(--line);padding-top:1.3rem}
+.subchapter+.subchapter{margin-top:clamp(2.7rem,6vw,4rem);border-top:2px solid var(--green);padding-top:clamp(1.2rem,3vw,2rem)}
+.subchapter>h3 span{display:inline-block;padding:.18rem .38rem;background:#e6e9df;border-bottom:1px solid var(--green);margin-right:.25rem}
 .subchapter>h3{font:normal clamp(1.3rem,2.6vw,1.75rem)/1.23 var(--serif);margin:0 0 .8rem;max-width:34ch}
 .subchapter>h3 span{font:550 .7rem var(--sans);color:var(--green);vertical-align:baseline}
 .toc nav details>summary{font:600 .91rem/1.4 var(--sans);letter-spacing:0;text-transform:none;cursor:pointer}
