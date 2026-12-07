@@ -82,7 +82,16 @@ def page(c, h, s, l):
     msg, refs = rights[s]
     sections["rights"] = item("rule" if refs else "tip", msg, *refs)
     swish_example = f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("swishdemo")}</h3></figcaption><dl><dt lang="sv">Mottagare</dt><dd>{t("fiction")} · {t("payee")}</dd><dt lang="sv">Belopp</dt><dd>85 SEK · {t("amount")}</dd></dl></figure>'
-    sections["arrival"] = item("rule","register","register","coord") + item("tip","bank","bank") + item("tip","swish","swish") + swish_example + item("tip","health","health") + item("tip","tax","register") + item("tip","digital","mailbox","kivra","myndpost") + item("practice","queue") + item("rule","benefits","benefits")
+    apps = [("Swish","563204724","se.bankgirot.swish"),("BankID","433151512","com.bankid.bus"),
+            ("Kivra","588705123","com.kivra.Kivra"),("1177","1441948105","se.vardguiden1177")]
+    def store_links(app):
+        name, ios, play = app
+        return (f'<a class="action" href="https://apps.apple.com/app/id{ios}">{icon("action")}{name} · iOS</a> · '
+                f'<a class="action" href="https://play.google.com/store/apps/details?id={play}">{icon("action")}{name} · Android</a>')
+    phone = f'<div class="phone"><span>Swish</span><strong>{t("verify")}</strong><dl><dt lang="sv">Mottagare</dt><dd>{t("fiction")}</dd><dt lang="sv">Belopp</dt><dd>85 SEK</dd></dl><small>Mobile BankID</small></div>'
+    swish_example = swish_example.replace("<dl>",phone+"<dl>",1).replace(t("sample"),t("mockup"))
+    swish_example += store_links(apps[0]) + f'<details class="gloss"><summary>{t("apphelp")}</summary><p>{t("storecheck")}</p><ul>'+ "".join(f'<li>{store_links(app)}</li>' for app in apps[1:]) + f'</ul><p>{t("region")}</p>{source_link("appleregion")} · {source_link("playregion")}</details>'
+    sections["arrival"] = item("rule","register","register","coord") + item("tip","sim","prepaid") + item("tip","keepnumber","port","bank") + item("tip","bank","bank") + item("tip","swish","swish") + swish_example + item("tip","health","health") + item("tip","tax","register") + item("tip","digital","mailbox","kivra","myndpost") + item("practice","queue") + item("rule","benefits","benefits")
     stages = "".join(f"<li>{stage}</li>" for stage in t("flow").split(" → "))
     invoice_fields = [("Betalningsmottagare","payee",t("fiction")),("Belopp","amount","240 SEK"),
                       ("Förfallodatum","date","20XX–MM–DD"),("Bankgiro","recipient","XXX–XXXX"),
