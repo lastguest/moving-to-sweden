@@ -22,7 +22,7 @@ def metadata(title, description, path, language, alternates=None):
              f'<meta property="og:title" content="{escape(title, quote=True)}">',
              f'<meta property="og:description" content="{escape(description, quote=True)}">',
              f'<meta property="og:url" content="{url}">',
-             '<meta property="og:site_name" content="Moving to Sweden">']
+             '<meta property="og:site_name" content="Guida pratica alla vita in Svezia">']
     if alternates is not None:
         for code, target in alternates.items():
             parts.append(f'<link rel="alternate" hreflang="{code}" href="{public(target)}">')

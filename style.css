@@ -220,3 +220,4 @@ i[lang=sv],dt[lang=sv]{font-style:italic}
 }
 .route-options{display:flex;gap:.45rem 1.2rem;flex-wrap:wrap;list-style:none;padding:0;margin:.3rem 0 1rem}
 .route-options a,.route-options span{display:inline-block;padding:.35rem 0}.route-options [aria-current]{font-weight:bold}
+.front-title .front-subtitle{font:normal clamp(1.15rem,2vw,1.5rem)/1.35 var(--serif);color:var(--green)}

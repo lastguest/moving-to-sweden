@@ -1,4 +1,4 @@
-# Moving to Sweden
+# Guida pratica alla vita in Svezia
 
 Il sito pubblico è in italiano per chi parte dall’Italia. La home apre direttamente uno dei tre percorsi familiari. La guida permette di scegliere, indipendentemente dalla provenienza, lo status pertinente per la singola persona, anche nelle famiglie con più cittadinanze. Tutti i percorsi funzionano senza JavaScript.
 
