@@ -43,8 +43,29 @@ class GuideTest(unittest.TestCase):
                     for url in parsed.links:
                         if url.startswith("#"):
                             self.assertIn(url[1:],parsed.ids)
-                        elif not url.startswith("https://"):
+                        elif not url.startswith(("https://","mailto:")):
                             self.assertTrue((OUT/url).is_file())
+
+    def test_search_entrances(self):
+        from xml.etree import ElementTree
+        from seo import public, entrance
+        from build import LANDINGS
+        build()
+        sitemap = ElementTree.parse(OUT/"sitemap.xml")
+        listed = {node.text for node in sitemap.iter("{*}loc")}
+        self.assertEqual(listed,{public(entrance(c,l)) for c,l in LANDINGS})
+        for c,l in LANDINGS:
+            page = (OUT/entrance(c,l)).read_text()
+            self.assertIn(f'rel="canonical" href="{public(entrance(c,l))}"',page)
+            self.assertNotIn("noindex",page)
+            for code in languages(c):
+                self.assertIn(f'hreflang="{code}" href="{public(entrance(c,code))}"',page)
+            for h in HOUSE:
+                for s in STATUS:
+                    variant = (OUT/filename(c,h,s,l)).read_text()
+                    self.assertIn('content="noindex,follow"',variant)
+                    self.assertIn('mailto:?',variant)
+        self.assertIn("noindex",(OUT/"routes.html").read_text())
 
 if __name__ == "__main__":
     unittest.main()
