@@ -101,6 +101,11 @@ def page(c, h, s, l):
     if c == "it":
         sections["deadlines"] += item("rule","appealit","art203","art204","polispark")
     sections["home"] = item("tip","rent") + item("practice","custom") + item("tip","work")
+    signs = [("Matavfall","food"),("Restavfall","residual"),("Förpackningar","packaging"),
+             ("Pant","deposit"),("Återvinningscentral","centre")]
+    sorting = "".join(f'<dt lang="sv">{word}</dt><dd>{t(meaning)}</dd>' for word,meaning in signs)
+    sections["home"] += item("practice","laundry","wash") + item("tip","punctual") + item("practice","wastehome","chute")
+    sections["home"] += f'<figure class="specimen"><figcaption><h3>{t("sorting")}</h3></figcaption><dl>{sorting}</dl>{source_link("waste")}</figure>'
     sections["road"] = item("rule","priority","priority") + item("rule","speed","speed") + item("rule","winter","winter","belt") + item("tip","park","park","fog") + item("rule","licence","licence")
     sections["road"] += item("rule","merge","trafik")
     if c == "it":
