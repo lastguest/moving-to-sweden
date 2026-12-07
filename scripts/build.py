@@ -62,6 +62,8 @@ ARCHIVED_LANDINGS = {(c,l):(title,description) for c,l,title,description in rows
 PUBLIC_EDITIONS = {("it","it")}
 LANDINGS = {pair:ARCHIVED_LANDINGS[pair] for pair in PUBLIC_EDITIONS}
 
+MAP_WATERMARK = '<img class="map-watermark" src="assets/italia-svezia.svg" width="290" height="365" alt="" aria-hidden="true">'
+
 def masthead(c,l,*profile):
     return f'<header class="mast"><a class="brand" href="{entrance(c,l)}"><img src="assets/guida-logo.png" alt="" width="34" height="40">{COPY["title"][l]}</a></header>'
 
@@ -218,7 +220,7 @@ def page(c, h, s, l):
     mail = "mailto:?subject=" + quote(title) + "&amp;body=" + quote(public(filename(c,h,s,l)),safe="")
     return f'''<!doctype html><html lang="{l}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 {meta}{HEAD_ASSETS}<script defer src="guide.js"></script>
-<a class="skip" href="#guide">{t("skip")}</a>{masthead(c,l,h,s)}
+{MAP_WATERMARK}<a class="skip" href="#guide">{t("skip")}</a>{masthead(c,l,h,s)}
 <main><div class="guide-head"><div class="rubric">{t("edition")} / {t(c)}</div><h1>{t("title")}</h1><p class="profile">{t(h)} · {t(s)}</p></div><details class="settings"><summary>{t("edit")}</summary>{filters}</details>
 
 <div class="layout" id="guide"><aside><details class="toc" open><summary>{t("contents")}</summary><nav>{nav}</nav></details></aside><div class="reading">{content}</div></div></main><footer><p><a href="{mail}">{icon("action")}{share_label}</a></p>{t("review")} · <time datetime="2026-12-07">2026-12-07</time><p>{t("notice")}</p></footer></html>'''
@@ -245,7 +247,7 @@ def build():
             return escape(COPY[key][l])
         labels = {"solo":"Da solo o da sola","couple":"In coppia senza figli","family":"In famiglia con figli"}
         routes = "".join(f'<li><a href="{filename(c,h,"choose",l)}">{labels[h]} <span aria-hidden="true">→</span></a></li>' for h in HOUSE)
-        (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}{HEAD_ASSETS}</head><body><div class="front-sheet"><a class="skip" href="#paths">{t("skip")}</a><header class="mast"><span class="brand"><img src="assets/italia-svezia.svg" alt="" width="34" height="40">Italia → Svezia</span></header><main class="front">
+        (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}{HEAD_ASSETS}</head><body>{MAP_WATERMARK}<div class="front-sheet"><a class="skip" href="#paths">{t("skip")}</a><header class="mast"><span class="brand">Italia → Svezia</span></header><main class="front">
 
 <div class="front-spread"><div class="front-title"><h1>{escape(title)}</h1><p class="front-subtitle">Per orientarsi, trasferirsi e vivere in Svezia, partendo dall’Italia.</p><p>{t("frontintro")}</p><p>{t("frontdetail")}</p></div>
 <img class="front-cover" src="assets/copertina.webp" alt="Manuale verde con rosa dei venti e segnalibri italiano e svedese" width="560" height="640">
