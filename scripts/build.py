@@ -177,11 +177,17 @@ def page(c, h, s, l):
         if key == "social":
             blocks = f'<p><a href="#office">{t("office")} →</a></p>'
         for i,(sub,fragment) in enumerate(groups,1):
+            if len(groups) == 1:
+                blocks += f'<div class="single-topic" id="{sub}">{chapter(fragment,sub,l)}</div>'
+                continue
             number = f"{n:02d}.{i}"
             entries += f'<a href="#{sub}">{number} {t(sub)}</a>'
             block = chapter(fragment,sub,l).replace("<h3>","<h4>").replace("</h3>","</h4>")
             blocks += f'<div class="subchapter" id="{sub}"><h3><span>{number}</span> {t(sub)}</h3>{block}</div>'
-        nav += f'<details><summary>{n:02d} {t(key)}</summary><a href="#{key}">{t(key)}</a>{entries}</details>'
+        if entries:
+            nav += f'<details><summary>{n:02d} {t(key)}</summary>{entries}</details>'
+        else:
+            nav += f'<a class="chapter-link" href="#{key}">{n:02d} {t(key)}</a>'
         content += f'<section id="{key}"><h2>{t(key)}</h2>{blocks}</section>'
     title, description = LANDINGS[c,l]
     meta = metadata(f"{title} · {COPY[h][l]} · {COPY[s][l]}",description,filename(c,h,s,l),l)

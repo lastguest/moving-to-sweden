@@ -32,6 +32,13 @@ class GuideTest(unittest.TestCase):
             for h, s, l in product(HOUSE, STATUS, languages(c)):
                 with self.subTest(country=c, household=h, status=s, language=l):
                     html = (OUT/filename(c,h,s,l)).read_text()
+                    self.assertEqual(html.count("<h1>"),1)
+                    for topic in re.findall(r'<section id="[^"]+">(.*?)</section>',html,re.S):
+                        heading = re.search(r"<h2>(.*?)</h2>",topic)[1]
+                        children = re.findall(r"<h3><span>[^<]+</span> (.*?)</h3>",topic)
+                        self.assertNotIn(heading.casefold(),[v.casefold() for v in children])
+                        self.assertEqual(len(children),len(set(children)))
+                        self.assertNotEqual(len(children),1)
                     parsed = Page()
                     parsed.feed(html)
                     self.assertEqual(parsed.lang,l)

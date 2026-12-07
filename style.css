@@ -181,3 +181,4 @@ i[lang=sv],dt[lang=sv]{font-style:italic}
 .pant-receipt{max-width:25rem;margin:1rem auto;padding:1.25rem;background:#fffdf5;border:1px solid #aaa48e;font-family:monospace}
 .pant-receipt figcaption{font-weight:bold;padding-bottom:.6rem;border-bottom:1px dashed currentColor}
 .pant-receipt p{margin-top:.6rem}.pant-receipt strong{white-space:nowrap}
+.toc nav>.chapter-link{margin:0;padding:.7rem .2rem;font-weight:600}
