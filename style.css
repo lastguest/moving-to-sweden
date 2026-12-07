@@ -178,3 +178,6 @@ i[lang=sv],dt[lang=sv]{font-style:italic}
   @keyframes indicator-pulse{50%{opacity:.48}}
 }
 .term-ref sup{font-size:.72em;line-height:0;vertical-align:super;white-space:nowrap}
+.pant-receipt{max-width:25rem;margin:1rem auto;padding:1.25rem;background:#fffdf5;border:1px solid #aaa48e;font-family:monospace}
+.pant-receipt figcaption{font-weight:bold;padding-bottom:.6rem;border-bottom:1px dashed currentColor}
+.pant-receipt p{margin-top:.6rem}.pant-receipt strong{white-space:nowrap}

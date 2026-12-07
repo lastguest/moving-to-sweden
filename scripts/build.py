@@ -132,12 +132,14 @@ def page(c, h, s, l):
     sorting = "".join(f'<dt lang="sv">{word}</dt><dd>{t(meaning)}</dd>' for word,meaning in signs)
     building = building_plate(t)
     waste = f'<figure class="specimen"><figcaption><h3>{t("sorting")}</h3></figcaption>{building}<p>{t("building")}</p><dl>{sorting}</dl>{source_link("waste")}</figure>'
+    receipt = f'<figure class="pant-receipt"><figcaption>{t("pantdemo")}</figcaption><p>{t("pantbranch")}</p><p>{t("panttotal")} <strong>XX SEK</strong></p></figure>'
+    deposit = item("tip","pantreturn","pantcode") + receipt + item("practice","pantoptions","pantshop","pantexpress")
     sections["home"] = [
         ("findhome", roles + item("tip","rent")),
         ("lease", item("rule","rentlaw","privatelaw") + item("rule","protect","tenancy")),
         ("permissions", permissions),
         ("washroom", item("practice","custom") + item("practice","laundry","wash")),
-        ("recycle", item("practice","wastehome","chute") + waste)]
+        ("recycle", item("practice","wastehome","chute") + waste + deposit)]
     sections["office"] = [
         ("officebreak",item("practice","fika","fika")),
         ("appointments",item("tip","punctual") + item("tip","work"))]
