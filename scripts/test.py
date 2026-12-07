@@ -72,7 +72,8 @@ class GuideTest(unittest.TestCase):
         for country,language in zip(["gb","it","es","fr","de"],LANG):
             markup = page(country,"solo","eu",language)
             self.assertIn('id="motorway-merge"',markup)
-            self.assertEqual(markup.count('class="merge-player" hidden'),2)
+            self.assertNotIn("merge-player",markup)
+            self.assertEqual(markup.count('class="turn-signal"'),4)
             for key in ["mi2","mi3","ms2","ms3","mcaution"]:
                 self.assertIn(COPY[key][language],markup)
         for country,(a,y,b) in [(k,v[-1]) for k,v in SCENES.items()]:

@@ -154,9 +154,6 @@ footer h2 { font-size: 1.4rem; }
 .merge-case li span {font-weight:bold;color:var(--green)}
 .merge-case svg {width:100%;max-width:28rem}
 .merge-case li svg {grid-column:2}
-.merge-player {background:#eef0e6;padding:.65rem}
-.merge-player output {font-variant-numeric:tabular-nums;font-size:.9rem}
-@media (prefers-reduced-motion: reduce) { .merge-player { display:none; } }
 
 .chapter-gloss{margin:2rem 0 1rem;border-top:1px solid currentColor;padding-top:.6rem}
 .chapter-gloss dt{margin-top:.85rem;font-weight:650;scroll-margin-top:1.5rem}
@@ -178,3 +175,7 @@ i[lang=sv],dt[lang=sv]{font-style:italic}
 .toc nav a{margin-left:.8rem}
 .toc nav a::before{display:none;counter-increment:none}
 .chapter-gloss h4,.specimen h4{margin:.5rem 0;font:normal 1.25rem var(--serif)}
+@media (prefers-reduced-motion: no-preference){
+  .turn-signal{animation:indicator-pulse 1.5s ease-in-out 3}
+  @keyframes indicator-pulse{50%{opacity:.48}}
+}
