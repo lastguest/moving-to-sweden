@@ -62,9 +62,9 @@ aside { align-self: start; position: sticky; top: 1rem; }
 .toc nav a:hover, .toc nav a:focus-visible { background: #e6eadf; text-decoration: underline; }
 .reading { max-width: 68ch; }
 .reading section { padding: 0 0 2.2rem; scroll-margin-top: 1rem; }
-.reading section + section { border-top: 1px solid var(--line); padding-top: 1.8rem; }
-.reading h2 { display: flex; align-items: baseline; gap: .8rem; margin-bottom: 1rem; }
-.reading section > h2::before { padding: .24rem .45rem; background: #e5d3a6; }
+.reading section + section { border-top: 1px solid var(--line); padding-top: clamp(2rem,4vw,3rem); }
+.reading h2 { display: flex; align-items: baseline; gap: .65rem; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.1; margin-bottom: clamp(1.5rem,3vw,2rem); overflow-wrap: anywhere; }
+.reading section > h2::before { flex: none; white-space: nowrap; padding: .24rem .45rem; background: #e5d3a6; }
 article + article { margin-top: 1.15rem; }
 article p { margin: .3rem 0; }
 .task { display: flex; align-items: baseline; gap: .6rem; padding: .5rem 0; }
@@ -167,8 +167,8 @@ i[lang=sv],dt[lang=sv]{font-style:italic}
 .parking-slip .slip-pointers text{font:bold 11px sans-serif}
 .subchapter{scroll-margin-top:1rem}
 .subchapter+.subchapter{margin-top:2.6rem;border-top:1px solid var(--line);padding-top:1.3rem}
-.subchapter>h3{font:normal clamp(1.4rem,3vw,1.85rem)/1.18 var(--serif);margin:0 0 .8rem;max-width:34ch}
-.subchapter>h3 span{font:650 .75rem var(--sans);color:var(--green);vertical-align:middle}
+.subchapter>h3{font:normal clamp(1.3rem,2.6vw,1.75rem)/1.23 var(--serif);margin:0 0 .8rem;max-width:34ch}
+.subchapter>h3 span{font:550 .7rem var(--sans);color:var(--green);vertical-align:baseline}
 .toc nav details>summary{font:600 .91rem/1.4 var(--sans);letter-spacing:0;text-transform:none;cursor:pointer}
 .toc nav a{margin-left:.8rem}
 .toc nav a::before{display:none;counter-increment:none}
