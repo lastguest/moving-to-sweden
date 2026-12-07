@@ -116,8 +116,8 @@ def page(c, h, s, l):
     sections["home"] += f'<figure class="specimen"><figcaption><h3>{t("sorting")}</h3></figcaption>{building}<p>{t("building")}</p><dl>{sorting}</dl>{source_link("waste")}</figure>'
     sections["social"] = item("practice","fika","fika")
     if c == "it":
-        sections["social"] += item("practice","cafecmp","fika")
-    sections["social"] += item("tip","space") + item("tip","privacy")
+        sections["social"] += item("practice","cafecmp","fika") + item("tip","reserveit")
+    sections["social"] += item("tip","space") + item("tip","privacy") + item("tip","invite")
     sections["road"] = item("rule","priority","priority") + item("rule","speed","speed") + item("rule","winter","winter","belt") + item("tip","park","park","fog") + item("rule","licence","licence")
     sections["road"] += item("rule","merge","trafik")
     if c == "it":
@@ -177,7 +177,7 @@ def build():
         highlight = f'<section><h2>{COPY[section][l]}</h2><p>{escape(COPY[focus][l])}</p>{source_link(source_key)}{glossary(focus,l)} · <a href="{filename(c,family,status,l)}#{section}">{COPY["apply"][l]}</a></section>'
         countries = "".join(f'<li><strong>{COPY[origin][l]}</strong> ' + " / ".join(f'<a href="{entrance(origin,code)}" lang="{code}">{NAMES[code]}</a>' for code in languages(origin)) + '</li>' for origin in COUNTRIES)
         (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{head}<link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#paths">{COPY["skip"][l]}</a>{masthead(c,l)}<main>
-<div class="cover"><div><div class="rubric">{COPY["edition"][l]} / {COPY[c][l]}</div><h1>{escape(title)}</h1><p class="deck">{escape(description)}</p>{glossary("intro-"+c,l)}</div><img src="assets/sweden.svg" alt="Kiruna · Stockholm · Malmö" width="330" height="300"></div>
+<div class="cover"><div><div class="rubric">{COPY["edition"][l]} / {COPY[c][l]}</div><h1>{escape(title)}</h1><p class="deck">{escape(description)}</p>{glossary("intro-"+c,l)}<p class="mission">{COPY["mission"][l]}</p></div><img src="assets/sweden.svg" alt="Kiruna · Stockholm · Malmö" width="330" height="300"></div>
 <div class="entries"><section id="paths"><h2>{COPY["house"][l]}</h2><ul class="pathlist">{routes}</ul><p class="note">{COPY["pending"][l]}</p></section><div class="brief"><section><h2>{COPY["departure"][l]}</h2><p>{escape(local)}</p>{source_link(c)}{glossary(c+"note",l)}</section>{highlight}</div></div>
 </main><footer><h2>{COPY["otherguides"][l]}</h2><ul class="origins">{countries}</ul></footer></body></html>''')
     discovery(OUT,[entrance(c,l) for c,l in LANDINGS])
