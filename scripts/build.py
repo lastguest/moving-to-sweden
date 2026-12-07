@@ -15,8 +15,8 @@ OUT = ROOT / "dist"
 CSS_BYTES = (ROOT / "style.css").read_bytes()
 CSS_PATH = f"assets/style-{sha256(CSS_BYTES).hexdigest()[:12]}.css"
 HEAD_ASSETS = (f'<link rel="stylesheet" href="{CSS_PATH}">'
-               '<link rel="icon" type="image/png" sizes="32x32" href="assets/manuale-32.png">'
-               '<link rel="icon" type="image/svg+xml" sizes="any" href="assets/manuale.svg">')
+               '<link rel="icon" type="image/png" sizes="32x32" href="assets/guida-32.png">'
+               '<link rel="icon" type="image/svg+xml" sizes="any" href="assets/guida-icona.svg">')
 LANG = ["en", "it", "es", "fr", "de"]
 NAMES = dict(zip(LANG, ["English", "Italiano", "Español", "Français", "Deutsch"]))
 COUNTRIES = {"it": "it", "gb": "en", "es": "es", "fr": "fr", "de": "de"}
@@ -63,7 +63,7 @@ PUBLIC_EDITIONS = {("it","it")}
 LANDINGS = {pair:ARCHIVED_LANDINGS[pair] for pair in PUBLIC_EDITIONS}
 
 def masthead(c,l,*profile):
-    return f'<header class="mast"><a class="brand" href="{entrance(c,l)}"><img src="assets/manuale.png" alt="" width="34" height="40">{COPY["title"][l]}</a></header>'
+    return f'<header class="mast"><a class="brand" href="{entrance(c,l)}"><img src="assets/guida-logo.png" alt="" width="34" height="40">{COPY["title"][l]}</a></header>'
 
 def page(c, h, s, l):
     def t(key):
@@ -242,7 +242,7 @@ def build():
             return escape(COPY[key][l])
         labels = {"solo":"Da solo o da sola","couple":"In coppia senza figli","family":"In famiglia con figli"}
         routes = "".join(f'<li><a href="{filename(c,h,"choose",l)}">{labels[h]} <span aria-hidden="true">→</span></a></li>' for h in HOUSE)
-        (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}{HEAD_ASSETS}</head><body><div class="front-sheet"><a class="skip" href="#paths">{t("skip")}</a><header class="mast"><span class="brand"><img src="assets/manuale.png" alt="" width="34" height="40">Italia → Svezia</span></header><main class="front">
+        (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}{HEAD_ASSETS}</head><body><div class="front-sheet"><a class="skip" href="#paths">{t("skip")}</a><header class="mast"><span class="brand"><img src="assets/guida-logo.png" alt="" width="34" height="40">Italia → Svezia</span></header><main class="front">
 
 <div class="front-spread"><div class="front-title"><h1>{escape(title)}</h1><p class="front-subtitle">Per orientarsi, trasferirsi e vivere in Svezia, partendo dall’Italia.</p><p>{t("frontintro")}</p><p>{t("frontdetail")}</p></div>
 <img class="front-map" src="assets/italia-svezia.svg" alt="Carta del percorso dall’Italia alla Svezia" width="290" height="365">
@@ -251,7 +251,7 @@ def build():
     discovery(OUT,[entrance(c,l) for c,l in LANDINGS])
     (OUT/"assets").mkdir(exist_ok=True)
     (OUT/CSS_PATH).write_bytes(CSS_BYTES)
-    for name in ["style.css", "guide.js","assets/italia-svezia.svg","assets/manuale.svg","assets/manuale-32.png","assets/manuale.png"]:
+    for name in ["style.css", "guide.js","assets/italia-svezia.svg","assets/guida-icona.svg","assets/guida-32.png","assets/guida-logo.png"]:
         (OUT/name).write_bytes((ROOT/name).read_bytes())
 
 if __name__ == "__main__":

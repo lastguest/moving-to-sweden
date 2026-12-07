@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Manuale con rosa dei venti</title>
+  <path fill="#fcf2cd" stroke="#173b30" stroke-width="2" stroke-linejoin="round" d="m4 7 21-5 4 21-24 4q-3 0-2-4z"/>
+  <path fill="#173b30" d="m5 7 20-5-2 18-20 5z"/>
+  <path fill="#f4e0a7" d="m15 5 1 6 5 1-5 2-3 6v-6l-6-1 6-2z"/>
+  <path fill="#275d43" d="M7 25h6v6l-3-2-3 2z"/><path fill="#faf2d8" d="M9 25h2v5l-1-1-1 1z"/><path fill="#b74937" d="M11 25h2v6l-2-1z"/>
+  <path fill="#125779" d="M18 24h7v7l-3-2-4 2z"/><path stroke="#f3c04f" stroke-width="1.5" d="M21 24v6m-3-3h7"/>
+</svg>
