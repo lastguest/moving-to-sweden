@@ -133,3 +133,7 @@ footer h2 { font-size: 1.4rem; }
 .specimen dd { margin: 0; }
 .specimen dd span { display: block; color: var(--muted); font-size: .86rem; }
 @media(max-width:450px){.specimen dl { display:block } .specimen dd + dt { margin-top:.65rem } }
+.specimen svg.plate { width: 100%; max-width: 34rem; margin-block: .8rem; background: #f1f1e7; }
+.plate-key { display:flex; flex-wrap:wrap; gap:.25rem 2rem; padding-inline-start:1.7rem; margin:.4rem 0; font-size:.86rem; }
+.key-fields { counter-reset: field; }
+.key-fields dt::before { counter-increment:field; content: counter(field); display:inline-block; width:1.25rem; margin-right:.35rem; background:#314d40; color:white; font:600 .75rem/1.25rem var(--sans); text-align:center; border-radius:50%; }

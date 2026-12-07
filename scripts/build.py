@@ -5,7 +5,7 @@ from itertools import product
 from terms import PASSAGES, icon
 from seo import entrance, metadata, discovery, public
 from urllib.parse import quote
-from diagrams import merge_figure, admin_figure
+from diagrams import merge_figure, admin_figure, building_plate, payment_plate
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
@@ -88,12 +88,12 @@ def page(c, h, s, l):
                       ("Förfallodatum","date","20XX–MM–DD"),("Bankgiro","recipient","XXX–XXXX"),
                       ("OCR / referensnummer","reference","XXXX XXXX")]
     invoice_rows = "".join(f'<dt lang="sv">{sw}</dt><dd><strong>{value}</strong><span>{t(label)}</span></dd>' for sw,label,value in invoice_fields)
-    example = f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("facsimile")}</h3></figcaption><dl>{invoice_rows}</dl>{source_link("invoice")} · {source_link("giro")}</figure>'
+    example = f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("facsimile")}</h3></figcaption>{payment_plate(t)}<dl class="key-fields">{invoice_rows}</dl>{source_link("invoice")} · {source_link("giro")}</figure>'
     parking = f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("parkingdemo")}</h3></figcaption><dl><dt lang="sv">Parkeringsanmärkning</dt><dd>{t("publicnotice")}</dd><dt lang="sv">Kontrollavgift</dt><dd>{t("privatenotice")}</dd></dl>{source_link("privatepark")}</figure>'
     parking_rows = "".join(f'<dt lang="sv">{sw}</dt><dd><strong>{value}</strong><span>{t(label)}</span></dd>' for sw,label,value in [
         ("Betalningsmottagare","payee","Transportstyrelsen"),("Bankgiro","recipient","XXX–XXXX"),
         ("OCR","reference","XXXX XXXX"),("Belopp","amount","XXX SEK"),("Förfallodatum","date","20XX–MM–DD")])
-    parking += f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("parkpay")}</h3></figcaption><dl>{parking_rows}</dl><p>{t("paysteps")}</p>{source_link("paypark")} · {source_link("polispark")}</figure>'
+    parking += f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("parkpay")}</h3></figcaption>{payment_plate(t, parking=True)}<dl class="key-fields">{parking_rows}</dl><p>{t("paysteps")}</p>{source_link("paypark")} · {source_link("polispark")}</figure>'
     sections["deadlines"] = (item("rule","filetax","filetax","late","correct")
         + item("rule","paypark","paypark","privatepark","penal")
         + parking + item("tip","inboxdue","mailbox") + item("tip","bill","bill") + example + f'<ol class="timeline">{stages}</ol>'
@@ -112,8 +112,12 @@ def page(c, h, s, l):
              ("Pant","deposit"),("Återvinningscentral","centre")]
     sorting = "".join(f'<dt lang="sv">{word}</dt><dd>{t(meaning)}</dd>' for word,meaning in signs)
     sections["home"] += item("practice","laundry","wash") + item("tip","punctual") + item("practice","wastehome","chute")
-    building = f'<svg viewBox="0 0 360 120" role="img" aria-labelledby="building-title building-desc"><title id="building-title">{t("building")}</title><desc id="building-desc">{t("wastehome")}</desc><g fill="none" stroke="#50655c" stroke-width="2"><path d="M8 88h342M16 87V19h153v68M16 49h142m-85 38V31h24v55m-21-46h16m-16 22h16M206 88V54l50-20 49 20v34m-63 0V62h27v26"/><path d="M22 83h8v-7h8v-7h8v-7h8" /></g><text x="8" y="108">{t("inlet")}</text><text x="205" y="108">{t("room")}</text></svg>'
+    building = building_plate(t)
     sections["home"] += f'<figure class="specimen"><figcaption><h3>{t("sorting")}</h3></figcaption>{building}<p>{t("building")}</p><dl>{sorting}</dl>{source_link("waste")}</figure>'
+    sections["social"] = item("practice","fika","fika")
+    if c == "it":
+        sections["social"] += item("practice","cafecmp","fika")
+    sections["social"] += item("tip","space") + item("tip","privacy")
     sections["road"] = item("rule","priority","priority") + item("rule","speed","speed") + item("rule","winter","winter","belt") + item("tip","park","park","fog") + item("rule","licence","licence")
     sections["road"] += item("rule","merge","trafik")
     if c == "it":
