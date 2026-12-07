@@ -11,3 +11,6 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   location.assign([country.value, house.value, status.value, lang.value].join('-') + '.html#guide');
 });
+
+const contents = document.querySelector('.toc');
+if (matchMedia('(max-width: 700px)').matches) contents.open = false;

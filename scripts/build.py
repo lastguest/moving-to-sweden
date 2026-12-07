@@ -18,7 +18,7 @@ def rows(name):
     lines = (ROOT / "data" / (name + ".tsv")).read_text().splitlines()
     return [line.split("\t") for line in lines if line and not line.startswith("#")]
 
-COPY = {r[0]: dict(zip(LANG, r[1:], strict=True)) for name in ("text", "life", "social", "updates", "deadlines") for r in rows(name)}
+COPY = {r[0]: dict(zip(LANG, r[1:], strict=True)) for name in ("text", "life", "social", "updates", "deadlines", "interface") for r in rows(name)}
 SOURCES = {key: (name, url) for key, name, url in rows("sources")}
 
 def languages(c):
@@ -28,6 +28,12 @@ def filename(c, h, s, l):
     return f"{c}-{h}-{s}-{l}.html"
 
 LANDINGS = {(c,l):(title,description) for c,l,title,description in rows("landing")}
+
+def masthead(c, l, household=None, status=None):
+    def translation(code):
+        return filename(c, household, status, code) if household else entrance(c, code)
+    alternatives = " / ".join(f'<a lang="{code}" hreflang="{code}" href="{translation(code)}">{NAMES[code]}</a>' if code != l else f'<span lang="{l}">{NAMES[l]}</span>' for code in languages(c))
+    return f'<header class="mast"><a class="brand" href="{entrance(c,l)}">Moving to Sweden</a><div aria-label="{COPY["lang"][l]}">{alternatives}</div></header>'
 
 def page(c, h, s, l):
     def t(key):
@@ -77,15 +83,14 @@ def page(c, h, s, l):
     content = "".join(f'<section id="{k}"><h2>{t(k)}</h2>{v}</section>' for k,v in sections.items())
     title, description = LANDINGS[c,l]
     meta = metadata(f"{title} · {COPY[h][l]} · {COPY[s][l]}",description,filename(c,h,s,l),l)
-    start = entrance(c,l)
     share_label = {"en":"Share this guide by email","it":"Condividi la guida via email","es":"Compartir la guía por correo","fr":"Partager le guide par courriel","de":"Leitfaden per E-Mail teilen"}[l]
     mail = "mailto:?subject=" + quote(title) + "&amp;body=" + quote(public(filename(c,h,s,l)),safe="")
     return f'''<!doctype html><html lang="{l}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 {meta}<link rel="stylesheet" href="style.css"><script defer src="guide.js"></script>
-<a class="skip" href="#guide">{t("skip")}</a><header><span class="flag" aria-hidden="true"></span><a href="{start}">Moving to Sweden</a></header>
-<main><div class="hero"><h1>{t("title")}</h1><p>{t("intro")}</p></div><form id="filters">{filters}<button>{t("apply")} →</button></form>
+<a class="skip" href="#guide">{t("skip")}</a>{masthead(c,l,h,s)}
+<main><div class="guide-head"><div class="rubric">{t("edition")} / {t(c)}</div><h1>{t("title")}</h1><p class="profile">{t(h)} · {t(s)}</p></div><details class="settings"><summary>{t("edit")}</summary><form id="filters">{filters}<button>{t("apply")} →</button></form></details>
 <noscript><a href="routes.html">All guides / Tutte le guide / Guías / Guides / Leitfäden</a></noscript>
-<div class="layout" id="guide"><nav>{nav}</nav><div>{content}</div></div></main><footer><p><a href="{mail}">{share_label}</a></p>{t("review")} · <time datetime="2026-12-07">2026-12-07</time><p>{t("notice")}</p></footer></html>'''
+<div class="layout" id="guide"><aside><details class="toc" open><summary>{t("contents")}</summary><nav>{nav}</nav></details></aside><div class="reading">{content}</div></div></main><footer><p><a href="{mail}">{share_label}</a></p>{t("review")} · <time datetime="2026-12-07">2026-12-07</time><p>{t("notice")}</p></footer></html>'''
 
 def build():
     OUT.mkdir(exist_ok=True)
@@ -115,10 +120,14 @@ def build():
         family = "family" if c == "fr" else "solo"
         authority, address = SOURCES[source_key]
         highlight = f'<section><h2>{COPY[section][l]}</h2><p>{escape(COPY[focus][l])}</p><a href="{address}">{authority}</a> · <a href="{filename(c,family,status,l)}#{section}">{COPY["apply"][l]}</a></section>'
-        other = " · ".join(f'<a lang="{code}" href="{entrance(origin,code)}">{escape(label)}</a>' for (origin,code),(label,_) in LANDINGS.items() if (origin,code)!=(c,l))
-        (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{head}<link rel="stylesheet" href="style.css"></head><body><header><span class="flag" aria-hidden="true"></span>Moving to Sweden</header><main><div class="hero"><h1>{escape(title)}</h1><p>{escape(description)}</p></div><section><h2>{COPY["departure"][l]}</h2><p>{escape(local)}</p><a href="{escape(source,quote=True)}">{escape(name)}</a></section><section><h2>{COPY["house"][l]}</h2><p>{COPY["pending"][l]}</p><ul>{routes}</ul></section>{highlight}<nav aria-label="{COPY["country"][l]}">{other}</nav></main></body></html>''')
+        countries = "".join(f'<li><strong>{COPY[origin][l]}</strong> ' + " / ".join(f'<a href="{entrance(origin,code)}" lang="{code}">{NAMES[code]}</a>' for code in languages(origin)) + '</li>' for origin in COUNTRIES)
+        (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{head}<link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#paths">{COPY["skip"][l]}</a>{masthead(c,l)}<main>
+<div class="cover"><div><div class="rubric">{COPY["edition"][l]} / {COPY[c][l]}</div><h1>{escape(title)}</h1><p class="deck">{escape(description)}</p></div><img src="assets/sweden.svg" alt="Kiruna · Stockholm · Malmö" width="330" height="300"></div>
+<div class="entries"><section id="paths"><h2>{COPY["house"][l]}</h2><ul class="pathlist">{routes}</ul><p class="note">{COPY["pending"][l]}</p></section><div class="brief"><section><h2>{COPY["departure"][l]}</h2><p>{escape(local)}</p><a href="{escape(source,quote=True)}">{escape(name)}</a></section>{highlight}</div></div>
+</main><footer><h2>{COPY["otherguides"][l]}</h2><ul class="origins">{countries}</ul></footer></body></html>''')
     discovery(OUT,[entrance(c,l) for c,l in LANDINGS])
-    for name in ["style.css", "guide.js"]:
+    (OUT/"assets").mkdir(exist_ok=True)
+    for name in ["style.css", "guide.js","assets/sweden.svg"]:
         (OUT/name).write_bytes((ROOT/name).read_bytes())
 
 if __name__ == "__main__":

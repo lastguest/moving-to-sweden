@@ -23,3 +23,7 @@ Il workflow in `.github/workflows/pages.yml` esegue i test, prepara l’artefatt
 I file TSV in data/ contengono una chiave e cinque traduzioni nell’ordine inglese, italiano, spagnolo, francese e tedesco. Il trattino lungo è ammesso solo per note di partenza in lingue non offerte. sources.tsv identifica ente e pagina consultata. scripts/build.py associa affermazioni e fonti e produce le pagine complete. Ricontrollare gli atti e le pagine delle autorità prima di aggiornare la data di verifica nel generatore. Riesaminare le soglie previdenziali a ogni aggiornamento annuo, le procedure dopo riforme e i link a ogni rilascio.
 
 Verifica editoriale sulle fonti amministrative al 7 dicembre 2026. I requisiti dal 1° gennaio 2027 sono contrassegnati con la data di efficacia. Le condizioni di contratti, scuole, singoli servizi, tariffe e attese locali richiedono verifica individuale. Le abitudini sono descritte tramite situazioni osservabili e domande da porre. Il sito non riporta una sanzione forfettaria per appannamento, né confronti quantitativi sui controlli tra paesi.
+
+## Cartografia
+
+La carta schematica della Svezia usa i confini in pubblico dominio di [Natural Earth, scala 1:110m](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/). La risorsa SVG è inclusa localmente.
