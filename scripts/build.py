@@ -253,6 +253,8 @@ def build():
 <img class="front-cover" src="assets/copertina.webp" alt="Manuale verde con rosa dei venti e segnalibri italiano e svedese" width="560" height="640">
 <section id="paths"><h2>Consulta la guida</h2><ul class="house-links">{routes}</ul></section></div>
 </main></div><footer>{t("frontnotice")}</footer></body></html>''')
+    for verification in (ROOT / "verification").glob("google*.html"):
+        (OUT / verification.name).write_bytes(verification.read_bytes())
     discovery(OUT,[entrance(c,l) for c,l in LANDINGS])
     (OUT/"assets").mkdir(exist_ok=True)
     (OUT/CSS_PATH).write_bytes(CSS_BYTES)

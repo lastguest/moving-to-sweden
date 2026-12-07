@@ -49,3 +49,9 @@ Ogni sottocapitolo che introduce termini specialistici termina con un solo gloss
 Organizzare la guida per compiti. Assegnare a ogni sottocapitolo un H3 specifico, un indirizzo stabile e una voce nell’indice gerarchico. Riunire schema, regola, consiglio, fonti e definizioni nel sottocapitolo pertinente. Distinguere gli incontri sul lavoro dalla vita sociale privata.
 
 La home mantiene un solo H1, la mappa Italia–Svezia e tre grandi link HTML sotto «Consulta la guida». Verificare la destinazione dei link diretti, la scelta indipendente dello status nella guida e la navigazione senza JavaScript. Nelle pagine guida controllare su desktop basso che l’indice completamente aperto scorra fino all’ultima voce. Dopo il deploy verificare home, percorsi e risorse sotto il sottopercorso pubblico.
+
+## Google Search Console
+
+Usare la proprietà con prefisso URL esatto `https://lastguest.github.io/moving-to-sweden/`. Per la verifica HTML, salvare il file originale fornito da Google in `verification/` alla radice del repository e tracciarlo in Git. La build copia i file `google*.html` con lo stesso nome e contenuto nella radice del sito Pages. Mantenere il file nei deploy successivi. Dopo la pubblicazione controllare che il relativo URL restituisca il file, poi selezionare Verifica nella proprietà.
+
+Inviare `https://lastguest.github.io/moving-to-sweden/sitemap.xml`, che contiene solo la home italiana. Usare Controllo URL per verificare lo stato della home. Nel rapporto Rendimento selezionare gli ultimi 28 giorni e registrare intervallo, clic, impressioni e query disponibili. Questi dati misurano la visibilità nella ricerca Google. Visualizzazioni e cloni GitHub riguardano il repository.
