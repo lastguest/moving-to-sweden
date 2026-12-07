@@ -41,6 +41,8 @@ class GuideTest(unittest.TestCase):
                         self.assertNotEqual(len(children),1)
                     parsed = Page()
                     parsed.feed(html)
+                    self.assertEqual("pramnaps" in parsed.ids, h == "family")
+                    self.assertEqual("#pramnaps" in parsed.links, h == "family")
                     self.assertEqual("shoes" in parsed.ids, c == "it")
                     self.assertEqual("#shoes" in parsed.links, c == "it")
                     self.assertEqual(parsed.lang,l)

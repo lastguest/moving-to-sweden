@@ -159,6 +159,8 @@ def page(c, h, s, l):
         ("outdoors",item("rule","outdooraccess","outdoorcode","outdoorcamp") + item("tip","outdoorplan","outdoorreserve","outdoorcode"))]
     if c == "it":
         sections["social"].insert(1, ("shoes",item("practice","shoescustom","shoes") + item("tip","shoestip")))
+    if h == "family":
+        sections["social"].append(("pramnaps",item("practice","pramcustom","pramsleep") + item("tip","pramcare","safesleep","pramcold")))
     merge = item("rule","merge","trafik")
     if c == "it":
         merge += item("tip","mergeit","aci","trafik")
