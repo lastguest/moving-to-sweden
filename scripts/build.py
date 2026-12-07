@@ -2,11 +2,12 @@
 from pathlib import Path
 from html import escape
 from itertools import product
+from lexicon import annotate
 from terms import PASSAGES, icon
 from seo import entrance, metadata, discovery, public
 from urllib.parse import quote
 from merge import merge_figure
-from diagrams import admin_figure, building_plate, payment_plate
+from diagrams import parking_slip, admin_figure, building_plate, payment_plate
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
@@ -31,15 +32,18 @@ def source_link(key):
     return f'<a class="reference" href="{escape(url, quote=True)}">{icon("reference")}{escape(label)}</a>'
 
 def glossary(key, lang):
-    terms = PASSAGES.get(key, ())
-    if not terms:
-        return ""
-    label = COPY["coordlabel" if key == "register" else "terms"][lang]
-    definitions = []
-    for term in terms:
-        source, translations = GLOSSARY[term]
-        definitions.append(f'<dt>{escape(term)}</dt><dd>{escape(translations[lang])} {source_link(source)}</dd>')
-    return f'<details class="gloss" data-passage="{key}"><summary>{escape(label)}</summary><dl>{"".join(definitions)}</dl></details>'
+    return f'<!--terms:{key}-->'
+
+def chapter(fragment, key, lang):
+    return annotate(fragment,key,lang,GLOSSARY,source_link)
+
+FOCUS = {key:dict(zip(LANG,phrases,strict=True)) for key,*phrases in rows("emphasis")}
+def emphasis(key, lang, value):
+    phrase = escape(FOCUS.get(key,{}).get(lang,""))
+    if phrase:
+        assert phrase in value, (key,lang)
+        return value.replace(phrase,f"<strong>{phrase}</strong>",1)
+    return value
 
 def languages(c):
     return list(dict.fromkeys(["en", COUNTRIES[c]]))
@@ -74,7 +78,7 @@ def page(c, h, s, l):
             destinations = {"Kivra":"https://accounts.kivra.com/register/user?locale=en",
                             "Min myndighetspost":"https://minmyndighetspost.se/omdinbrevlada/skaffabrevlada.4.48f32b51197944adb233ed.html"}
             booking = "<p>" + " · ".join(f'<a class="action" href="{url}">{icon("action")}{t("mailaction")} · {name}</a>' for name,url in destinations.items()) + "</p>"
-        return f'<article class="callout {kind}"><b>{t(kind)}</b><p>{t(key)}</p><small>{links}</small>{glossary(key,l)}{booking}</article>'
+        return f'<article class="callout {kind}"><b>{t(kind)}</b><p>{emphasis(key,l,t(key))}</p><small>{links}</small>{glossary(key,l)}{booking}</article>'
 
 
     sections = {}
@@ -99,7 +103,7 @@ def page(c, h, s, l):
                       ("OCR / referensnummer","reference","XXXX XXXX")]
     invoice_rows = "".join(f'<dt lang="sv">{sw}</dt><dd><strong>{value}</strong><span>{t(label)}</span></dd>' for sw,label,value in invoice_fields)
     example = f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("facsimile")}</h3></figcaption>{payment_plate(t)}<dl class="key-fields">{invoice_rows}</dl>{source_link("invoice")} · {source_link("giro")}</figure>'
-    parking = f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("parkingdemo")}</h3></figcaption><dl><dt lang="sv">Parkeringsanmärkning</dt><dd>{t("publicnotice")}</dd><dt lang="sv">Kontrollavgift</dt><dd>{t("privatenotice")}</dd></dl>{source_link("privatepark")}</figure>'
+    parking = f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("parkingdemo")}</h3></figcaption>{parking_slip(t)}<dl><dt lang="sv">Parkeringsanmärkning</dt><dd>{t("publicnotice")}</dd><dt lang="sv">Kontrollavgift</dt><dd>{t("privatenotice")}</dd></dl>{source_link("privatepark")} · {source_link("slipmalmo")}</figure>'
     parking_rows = "".join(f'<dt lang="sv">{sw}</dt><dd><strong>{value}</strong><span>{t(label)}</span></dd>' for sw,label,value in [
         ("Betalningsmottagare","payee","Transportstyrelsen"),("Bankgiro","recipient","XXX–XXXX"),
         ("OCR","reference","XXXX XXXX"),("Belopp","amount","XXX SEK"),("Förfallodatum","date","20XX–MM–DD")])
@@ -146,7 +150,7 @@ def page(c, h, s, l):
         sections["tasks"] += " · ".join(source_link(k) for k in ["family","leave"])
     filters = field("country",COUNTRIES,c) + field("house",HOUSE,h) + field("status",STATUS,s) + field("lang",languages(c),l,NAMES)
     nav = "".join(f'<a href="#{k}">{t(k)}</a>' for k in sections)
-    content = "".join(f'<section id="{k}"><h2>{t(k)}</h2>{v}</section>' for k,v in sections.items())
+    content = "".join(f'<section id="{k}"><h2>{t(k)}</h2>{chapter(v,k,l)}</section>' for k,v in sections.items())
     title, description = LANDINGS[c,l]
     meta = metadata(f"{title} · {COPY[h][l]} · {COPY[s][l]}",description,filename(c,h,s,l),l)
     share_label = {"en":"Share this guide by email","it":"Condividi la guida via email","es":"Compartir la guía por correo","fr":"Partager le guide par courriel","de":"Leitfaden per E-Mail teilen"}[l]
@@ -186,10 +190,13 @@ def build():
         family = "family" if c == "fr" else "solo"
         authority, address = SOURCES[source_key]
         highlight = f'<section><h2>{COPY[section][l]}</h2><p>{escape(COPY[focus][l])}</p>{source_link(source_key)}{glossary(focus,l)} · <a href="{filename(c,family,status,l)}#{section}">{COPY["apply"][l]}</a></section>'
+        highlight = '<section>'+chapter(highlight[9:-10],"feature",l)+'</section>'
+        deck = chapter(f'<p class="deck">{escape(description)}</p><p class="mission">{COPY["mission"][l]}</p>'+glossary("intro-"+c,l),"intro",l)
+        departure = chapter(f'<p>{escape(local)}</p>'+source_link(c)+glossary(c+"note",l),"departure",l)
         countries = "".join(f'<li><strong>{COPY[origin][l]}</strong> ' + " / ".join(f'<a href="{entrance(origin,code)}" lang="{code}">{NAMES[code]}</a>' for code in languages(origin)) + '</li>' for origin in COUNTRIES)
         (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{head}<link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#paths">{COPY["skip"][l]}</a>{masthead(c,l)}<main>
-<div class="cover"><div><div class="rubric">{COPY["edition"][l]} / {COPY[c][l]}</div><h1>{escape(title)}</h1><p class="deck">{escape(description)}</p>{glossary("intro-"+c,l)}<p class="mission">{COPY["mission"][l]}</p></div><img src="assets/sweden.svg" alt="Kiruna · Stockholm · Malmö" width="330" height="300"></div>
-<div class="entries"><section id="paths"><h2>{COPY["house"][l]}</h2><ul class="pathlist">{routes}</ul><p class="note">{COPY["pending"][l]}</p></section><div class="brief"><section><h2>{COPY["departure"][l]}</h2><p>{escape(local)}</p>{source_link(c)}{glossary(c+"note",l)}</section>{highlight}</div></div>
+<div class="cover"><div><div class="rubric">{COPY["edition"][l]} / {COPY[c][l]}</div><h1>{escape(title)}</h1>{deck}</div><img src="assets/sweden.svg" alt="Kiruna · Stockholm · Malmö" width="330" height="300"></div>
+<div class="entries"><section id="paths"><h2>{COPY["house"][l]}</h2><ul class="pathlist">{routes}</ul><p class="note">{COPY["pending"][l]}</p></section><div class="brief"><section><h2>{COPY["departure"][l]}</h2>{departure}</section>{highlight}</div></div>
 </main><footer><h2>{COPY["otherguides"][l]}</h2><ul class="origins">{countries}</ul></footer></body></html>''')
     discovery(OUT,[entrance(c,l) for c,l in LANDINGS])
     (OUT/"assets").mkdir(exist_ok=True)

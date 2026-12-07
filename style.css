@@ -157,3 +157,16 @@ footer h2 { font-size: 1.4rem; }
 .merge-player {background:#eef0e6;padding:.65rem}
 .merge-player output {font-variant-numeric:tabular-nums;font-size:.9rem}
 @media (prefers-reduced-motion: reduce) { .merge-player { display:none; } }
+
+.chapter-gloss{margin:2rem 0 1rem;border-top:1px solid currentColor;padding-top:.6rem}
+.chapter-gloss dt{margin-top:.85rem;font-weight:650;scroll-margin-top:1.5rem}
+.chapter-gloss dd{margin:.2rem 0 .8rem;max-width:65ch}
+.chapter-gloss dt:target,.chapter-gloss dt:focus{outline:2px solid currentColor;outline-offset:3px}
+.term-ref{text-decoration:underline;text-underline-offset:.18em;color:inherit}
+.term-ref .link-icon{display:inline-block;width:.83em;height:.83em;margin:0 .08em;vertical-align:baseline}
+i[lang=sv],dt[lang=sv]{font-style:italic}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.parking-slip{display:block;width:min(100%,23rem);height:auto}
+.parking-slip text{font:italic 11px monospace;fill:#292c27}
+.parking-slip .slip-pointers path,.parking-slip .slip-pointers circle{stroke:#454941;fill:#faf7e9}
+.parking-slip .slip-pointers text{font:bold 11px sans-serif}

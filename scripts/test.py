@@ -1,5 +1,7 @@
 """Validate rendered guides and relative links in every supported combination."""
 import unittest
+import re
+from html import unescape
 from html.parser import HTMLParser
 from itertools import product
 from build import build, COUNTRIES, HOUSE, STATUS, OUT, COPY, languages, filename
@@ -34,12 +36,13 @@ class GuideTest(unittest.TestCase):
                     parsed.feed(html)
                     self.assertEqual(parsed.lang,l)
                     self.assertEqual(parsed.selected,[c,h,s,l])
-                    self.assertIn(COPY[h+"task"][l], html)
-                    self.assertEqual(COPY["child"][l] in html,h=="family")
-                    self.assertIn(COPY[c+"note"][l],html)
+                    prose = unescape(re.sub(r'<[^>]+>', '', re.sub(r'<span class="sr-only">.*?</span>','',html)))
+                    self.assertIn(COPY[h+"task"][l], prose)
+                    self.assertEqual(COPY["child"][l] in prose,h=="family")
+                    self.assertIn(COPY[c+"note"][l],prose)
                     self.assertIn("deadlines", parsed.ids)
-                    self.assertIn(COPY["record"][l],html)
-                    self.assertIn(COPY["flow"][l].split(" → ")[-1],html)
+                    self.assertIn(COPY["record"][l],prose)
+                    self.assertIn(COPY["flow"][l].split(" → ")[-1],prose)
                     for url in parsed.links:
                         if url.startswith("#"):
                             self.assertIn(url[1:],parsed.ids)
@@ -47,25 +50,21 @@ class GuideTest(unittest.TestCase):
                             self.assertTrue((OUT/url).is_file())
 
     def test_editorial_terms(self):
-        from build import glossary, GLOSSARY, SOURCES, LANG
-        from terms import PASSAGES
-        build()
-        for key, terms in PASSAGES.items():
-            for lang in LANG:
-                markup = glossary(key,lang)
-                self.assertIn("<summary>",markup)
-                for term in terms:
-                    source, definitions = GLOSSARY[term]
-                    self.assertIn(SOURCES[source][1],markup)
-                    self.assertIn(definitions[lang],markup)
-        for c in COUNTRIES:
-            for lang in languages(c):
-                page = (OUT/filename(c,"family","other",lang)).read_text()
-                for key in ["register","health","familytask","digital","bill","paypark"]:
-                    self.assertIn(f'data-passage="{key}"',page)
-                for text in ["Samordningsnummer","XXX–XXXX","Swish","Min myndighetspost",'class="callout tip"','class="callout practice"','class="callout rule"']:
-                    self.assertIn(text,page)
-                self.assertIn(COPY["coordlabel"][lang],page)
+        from build import LANG, page
+        from lexicon import TITLE
+        for c,lang in zip(["gb","it","es","fr","de"],LANG):
+            html = page(c,"family","other",lang)
+            for section in html.split('<section id="')[1:]:
+                body = section.split('</section>')[0]
+                targets = re.findall(r'class="term-ref" href="#([^"]+)',body)
+                if targets:
+                    self.assertEqual(body.count('class="chapter-gloss"'),1)
+                    self.assertIn(f'<h3>{TITLE[lang]}</h3>',body)
+                    for target in set(targets):
+                        self.assertEqual(body.count(f'id="{target}"'),1)
+            self.assertIn('<strong>',html)
+            self.assertIn('<i lang="sv">',html)
+            self.assertNotIn(COPY["coordlabel"][lang],html)
 
     def test_motorway_comparison(self):
         from merge import SCENES

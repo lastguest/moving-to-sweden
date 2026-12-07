@@ -49,3 +49,17 @@ def payment_plate(t, parking=False):
         rows.append(f'<path d="M32 {y+7}h230" stroke="#b6b9a9" stroke-width=".6"/><text x="33" y="{y}" style="font:10px system-ui">{name}</text><text x="258" y="{y}" text-anchor="end" style="font:600 10px system-ui">{value}</text><path d="M267 {y-3}h24" stroke="#897343"/><circle cx="300" cy="{y-3}" r="7.5" fill="#314d40"/><text x="300" y="{y}" text-anchor="middle" style="font:600 9px system-ui;fill:white">{index}</text>')
     name = "Parkeringsanmärkning" if parking else "Faktura"
     return f'<svg class="plate" viewBox="0 0 328 178" role="img" aria-label="{t("parkpay" if parking else "facsimile")}"><path d="M17 5h242l17 17v148H17z" fill="#fffdf5" stroke="#74816e"/><path d="M259 5v17h17" fill="#e3e4d6" stroke="#74816e"/><text x="32" y="31" style="font:600 17px Georgia">{name}</text><path d="M32 38h226" stroke="#526451"/>{"".join(rows)}</svg>'
+
+def parking_slip(t):
+    """Two views of an illustrative slip; every payment field is deliberately void."""
+    fields = [(65,"Parkeringsanmärkning"),(103,"Utfärdare: XXXXX"),(146,"Belopp: XXX SEK"),
+              (168,"Bankgiro: XXX–XXXX"),(190,"OCR: XXXX XXXX"),(212,"Förfallodatum: XX–XX")]
+    lines = ''.join(f'<text lang="sv" x="28" y="{y}">{word}</text>' for y,word in fields)
+    pointers = ''.join(f'<path d="M188 {y}h20"/><circle cx="218" cy="{y}" r="9"/><text x="218" y="{y+4}" text-anchor="middle">{i}</text>'
+                       for i,y in enumerate((61,100,164),1))
+    return f'''<svg class="parking-slip" viewBox="0 0 340 305" role="img" aria-labelledby="slip-title slip-desc"><title id="slip-title">{t("slipwarning")}</title><desc id="slip-desc">{t("slipnote")}</desc>
+    <path fill="#eac94b" stroke="#75683c" d="M231 34l86 4-11 238-85-4z"/>
+    <path fill="#fffdf5" stroke="#69665b" d="M17 19h171v253l-6 4-5-4-6 4-5-4-6 4-5-4-6 4-5-4-6 4-5-4-6 4-5-4-6 4-5-4-6 4-5-4-6 4-5-4-6 4-5-4-6 4-5-4-6 4-5-4-6 4-5-4-6 4-8-4z"/>
+    <g font-family="monospace" style="font-size:11px"><text x="28" y="43">{t("slipwarning")}</text>{lines}</g>
+    <path d="M28 77h145M28 126h145M28 228h145" stroke="#817d71" stroke-dasharray="3 2"/>
+    <g class="slip-pointers">{pointers}</g></svg><p>{t("slipnote")}</p>'''

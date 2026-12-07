@@ -25,6 +25,7 @@ PASSAGES = {
 }
 
 ICONS = {
+    "term": '<path d="M2 4q4-1 8 2 4-3 8-2v11q-4-1-8 2-4-3-8-2zM10 6v11"/>',
     "reference": '<circle cx="10" cy="10" r="7.5"/><ellipse cx="10" cy="10" rx="3.4" ry="7.5"/><path d="M3 8h14M3 12h14"/>',
     "action": '<path d="M3 10h13m-5-5 5 5-5 5"/>',
 }
