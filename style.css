@@ -227,8 +227,8 @@ i[lang=sv],dt[lang=sv]{font-style:italic}
 .front-cover{grid-column:2;grid-row:1;align-self:center;justify-self:center;width:min(100%,17rem);height:auto}
 @media(max-width:700px){.front-spread{grid-template-columns:minmax(0,1fr) clamp(5.75rem,27vw,10rem)}}
 body{isolation:isolate}
-.map-watermark{position:fixed;z-index:-1;pointer-events:none;user-select:none;right:-2rem;bottom:4vh;width:min(26vw,25rem);height:auto;opacity:.09;mask-image:radial-gradient(ellipse,#000 32%,transparent 73%)}
-@media(max-width:700px){.map-watermark{width:9rem;right:-3rem;bottom:12vh;opacity:.06}}
+.map-watermark{position:fixed;z-index:-1;pointer-events:none;user-select:none;right:-2rem;bottom:4vh;width:50vw;height:auto;opacity:.09;mask-image:radial-gradient(ellipse,#000 32%,transparent 73%)}
+@media(max-width:700px){.map-watermark{width:clamp(9rem,42vw,16rem);right:-3rem;bottom:12vh;opacity:.06}}
 @media print,(forced-colors:active){.map-watermark{display:none}}
 .toc .lookup{padding:.5rem .25rem .75rem}
 .lookup label{display:block;font:600 .94rem var(--sans);margin-bottom:.4rem}
