@@ -242,16 +242,16 @@ def build():
             return escape(COPY[key][l])
         labels = {"solo":"Da solo o da sola","couple":"In coppia senza figli","family":"In famiglia con figli"}
         routes = "".join(f'<li><a href="{filename(c,h,"choose",l)}">{labels[h]} <span aria-hidden="true">→</span></a></li>' for h in HOUSE)
-        (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}{HEAD_ASSETS}</head><body><div class="front-sheet"><a class="skip" href="#paths">{t("skip")}</a><header class="mast"><span class="brand"><img src="assets/guida-logo.png" alt="" width="34" height="40">Italia → Svezia</span></header><main class="front">
+        (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}{HEAD_ASSETS}</head><body><div class="front-sheet"><a class="skip" href="#paths">{t("skip")}</a><header class="mast"><span class="brand"><img src="assets/italia-svezia.svg" alt="" width="34" height="40">Italia → Svezia</span></header><main class="front">
 
 <div class="front-spread"><div class="front-title"><h1>{escape(title)}</h1><p class="front-subtitle">Per orientarsi, trasferirsi e vivere in Svezia, partendo dall’Italia.</p><p>{t("frontintro")}</p><p>{t("frontdetail")}</p></div>
-<img class="front-map" src="assets/italia-svezia.svg" alt="Carta del percorso dall’Italia alla Svezia" width="290" height="365">
+<img class="front-cover" src="assets/copertina.webp" alt="Manuale verde con rosa dei venti e segnalibri italiano e svedese" width="560" height="640">
 <section id="paths"><h2>Consulta la guida</h2><ul class="house-links">{routes}</ul></section></div>
 </main></div><footer>{t("frontnotice")}</footer></body></html>''')
     discovery(OUT,[entrance(c,l) for c,l in LANDINGS])
     (OUT/"assets").mkdir(exist_ok=True)
     (OUT/CSS_PATH).write_bytes(CSS_BYTES)
-    for name in ["style.css", "guide.js","assets/italia-svezia.svg","assets/guida-icona.svg","assets/guida-32.png","assets/guida-logo.png"]:
+    for name in ["style.css", "guide.js","assets/italia-svezia.svg","assets/guida-icona.svg","assets/guida-32.png","assets/guida-logo.png","assets/copertina.webp"]:
         (OUT/name).write_bytes((ROOT/name).read_bytes())
 
 if __name__ == "__main__":
