@@ -144,7 +144,8 @@ def page(c, h, s, l):
         ("recycle", item("practice","wastehome","chute") + waste),
         ("returns",deposit)]
     sections["office"] = [
-        ("officebreak",item("practice","fika","fika")),
+        ("officebreak",item("practice","fika","fika","officeculture")),
+        ("workbalance",item("practice","workhours","workbalance") + item("tip","priorities")),
         ("appointments",item("tip","punctual") + item("tip","work"))]
     invites = item("tip","invite")
     if c == "it":
