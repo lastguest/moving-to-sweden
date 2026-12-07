@@ -41,6 +41,8 @@ class GuideTest(unittest.TestCase):
                         self.assertNotEqual(len(children),1)
                     parsed = Page()
                     parsed.feed(html)
+                    self.assertEqual("shoes" in parsed.ids, c == "it")
+                    self.assertEqual("#shoes" in parsed.links, c == "it")
                     self.assertEqual(parsed.lang,l)
                     self.assertEqual(parsed.selected,[c,h,s,l])
                     prose = unescape(re.sub(r'<[^>]+>', '', re.sub(r'<sup aria-hidden="true"> †</sup>','',html)))

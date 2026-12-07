@@ -157,6 +157,8 @@ def page(c, h, s, l):
         ("friends",invites), ("boundaries",cues + item("tip","space") + item("tip","privacy")),
         ("farmstand",item("practice","farmcustom","farmexample") + item("tip","farmpay") + f'<a href="#payments">Swish · {t("payments")}</a>'),
         ("outdoors",item("rule","outdooraccess","outdoorcode","outdoorcamp") + item("tip","outdoorplan","outdoorreserve","outdoorcode"))]
+    if c == "it":
+        sections["social"].insert(1, ("shoes",item("practice","shoescustom","shoes") + item("tip","shoestip")))
     merge = item("rule","merge","trafik")
     if c == "it":
         merge += item("tip","mergeit","aci","trafik")
