@@ -120,7 +120,10 @@ def page(c, h, s, l):
     if c == "it":
         notices += item("rule","appealit","art203","art204","polispark")
     sections["deadlines"] = [
-        ("filing", item("tip","tax","register") + item("rule","filetax","filetax","late","correct")),
+        ("payroll", item("rule","withheld","payrolltax")),
+        ("filing", item("rule","threshold","filinglimit","who") + item("tip","prefilled","filetax","fromabroad") + item("rule","calendarcycle","dates26","datesnow") + item("rule","filetax","late","correct")),
+        ("settlement", item("rule","finalbill","taxrefund","dates26") + item("tip","taxexample")),
+        ("trader", item("rule","businessprepay","soletrader")),
         ("notices", notices),
         ("bills", item("tip","inboxdue","mailbox") + item("tip","bill","bill") + example),
         ("recovery", f'<ol class="timeline">{stages}</ol>' + item("rule","record","record"))]

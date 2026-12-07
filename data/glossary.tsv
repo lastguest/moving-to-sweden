@@ -56,3 +56,12 @@ Pantautomat	pantcode	Deposit return machine.	Macchina per la restituzione dei vu
 Pantkvitto	pantshop	Receipt for the deposit on returned containers.	Buono per il deposito recuperato sui vuoti restituiti.	Vale por el depósito de los envases devueltos.	Bon correspondant à la consigne des emballages rendus.	Pfandbon für zurückgegebene Behälter.
 Förening	brfhost	Association. In this housing context it means the bostadsrättsförening (BRF).	Associazione. In questo contesto abitativo indica la bostadsrättsförening (BRF).	Asociación. En este contexto de vivienda designa la bostadsrättsförening (BRF).	Association. Dans ce contexte immobilier, il s’agit de la bostadsrättsförening (BRF).	Vereinigung. In diesem Wohnkontext ist damit die bostadsrättsförening (BRF) gemeint.
 Grannar	noisefest	Neighbours.	Vicini di casa.	Vecinos.	Voisins.	Nachbarn.
+preliminärskatt	payrolltax	—	Imposta provvisoria sul reddito.	—	—	—
+Inkomstdeklaration 1	filetax	—	Dichiarazione annuale dei redditi delle persone fisiche.	—	—	—
+slutskattebesked	taxrefund	—	Comunicazione con il calcolo definitivo delle imposte.	—	—	—
+skattekonto	taxrefund	—	Conto fiscale presso Skatteverket dove sono registrati addebiti e versamenti.	—	—	—
+kvarskatt	dates26	—	Imposta residua da pagare dopo il calcolo definitivo.	—	—	—
+F-skatt	soletrader	—	Regime in cui chi esercita attività in proprio versa le proprie imposte preliminari.	—	—	—
+FA-skatt	soletrader	—	Regime per chi affianca lavoro dipendente e attività individuale.	—	—	—
+debiterad preliminärskatt	soletrader	—	Acconto stabilito da Skatteverket sulla base del reddito stimato.	—	—	—
+moms	soletrader	—	Imposta sul valore aggiunto (IVA).	—	—	—
