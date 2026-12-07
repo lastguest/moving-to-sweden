@@ -222,3 +222,5 @@ i[lang=sv],dt[lang=sv]{font-style:italic}
 .route-options a,.route-options span{display:inline-block;padding:.35rem 0}.route-options [aria-current]{font-weight:bold}
 .front-title .front-subtitle{font:normal clamp(1.15rem,2vw,1.5rem)/1.35 var(--serif);color:var(--green)}
 .mast .brand{display:inline-flex;align-items:center;gap:.65rem}.mast .brand img{object-fit:contain}
+
+.mast .brand img{width:48px;height:54px}
