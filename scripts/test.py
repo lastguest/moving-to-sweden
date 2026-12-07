@@ -52,7 +52,7 @@ class GuideTest(unittest.TestCase):
         from build import LANDINGS
         build()
         sitemap = ElementTree.parse(OUT/"sitemap.xml")
-        listed = {node.text for node in sitemap.iter("{*}loc")}
+        listed = {node.text for node in sitemap.findall("./{*}url/{*}loc")}
         self.assertEqual(listed,{public(entrance(c,l)) for c,l in LANDINGS})
         for c,l in LANDINGS:
             page = (OUT/entrance(c,l)).read_text()
