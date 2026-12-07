@@ -135,6 +135,7 @@ def page(c, h, s, l):
     waste = f'<figure class="specimen"><figcaption><h3>{t("sorting")}</h3></figcaption>{building}<p>{t("building")}</p><dl>{sorting}</dl>{source_link("waste")}</figure>'
     receipt = f'<figure class="pant-receipt"><figcaption>{t("pantdemo")}</figcaption><p>{t("pantbranch")}</p><p>{t("panttotal")} <strong>XX SEK</strong></p></figure>'
     deposit = item("tip","pantreturn","pantcode") + receipt + item("practice","pantoptions","pantshop","pantexpress")
+    neighbour_note = f'<figure class="specimen"><figcaption>{t("notetitle")}</figcaption><blockquote lang="sv">Hej grannar! Den 12 juni kl. 17–20 firar vi en födelsedag hemma. Det kan höras lite musik. Ursäkta om vi stör. Tack för förståelsen! [Namn]</blockquote><p>{t("notetrans")}</p></figure>'
     sections["home"] = [
         ("findhome", roles + item("tip","brfcontact","brflaw","brfhost") + f'<a href="#permissions">{t("permissions") } →</a>' + item("tip","rent") + item("tip","occupants","roomad") + item("rule","housingbias","housingdo")),
         ("lease", item("rule","rentlaw","privatelaw") + item("rule","protect","tenancy")),
@@ -142,7 +143,8 @@ def page(c, h, s, l):
         ("handover",item("practice","custom")),
         ("washroom", item("practice","laundry","wash")),
         ("recycle", item("practice","wastehome","chute") + waste),
-        ("returns",deposit)]
+        ("returns",deposit),
+        ("neighbours",item("rule","noiserules","noisefest","noisebuild") + item("tip","noisetip") + neighbour_note)]
     sections["office"] = [
         ("officebreak",item("practice","fika","fika","officeculture")),
         ("workbalance",item("practice","workhours","workbalance") + item("tip","priorities")),
