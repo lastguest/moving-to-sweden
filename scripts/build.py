@@ -1,0 +1,96 @@
+"""Build pre-rendered guides with only the Python standard library."""
+from pathlib import Path
+from html import escape
+from itertools import product
+from diagrams import merge_figure, admin_figure
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "dist"
+LANG = ["en", "it", "es", "fr", "de"]
+NAMES = dict(zip(LANG, ["English", "Italiano", "Español", "Français", "Deutsch"]))
+COUNTRIES = {"it": "it", "gb": "en", "es": "es", "fr": "fr", "de": "de"}
+HOUSE = ["solo", "couple", "family"]
+STATUS = ["choose", "eu", "nordic", "ch", "other", "uk", "wa"]
+
+def rows(name):
+    lines = (ROOT / "data" / (name + ".tsv")).read_text().splitlines()
+    return [line.split("\t") for line in lines if line and not line.startswith("#")]
+
+COPY = {r[0]: dict(zip(LANG, r[1:], strict=True)) for name in ("text", "life", "social", "updates", "deadlines") for r in rows(name)}
+SOURCES = {key: (name, url) for key, name, url in rows("sources")}
+
+def languages(c):
+    return list(dict.fromkeys(["en", COUNTRIES[c]]))
+
+def filename(c, h, s, l):
+    return f"{c}-{h}-{s}-{l}.html"
+
+def page(c, h, s, l):
+    def t(key):
+        value = COPY[key][l]
+        assert value != "—", (key, l)
+        return escape(value)
+
+    def field(key, values, selected, labels=None):
+        options = "".join(f'<option value="{v}"{" selected" if v == selected else ""}>{labels[v] if labels else t(v)}</option>' for v in values)
+        return f'<label>{t(key)}<select id="{key}">{options}</select></label>'
+
+    def item(kind, key, *sources):
+        links = " · ".join(f'<a href="{escape(SOURCES[k][1], quote=True)}">{escape(SOURCES[k][0])}</a>' for k in sources)
+        return f'<article><b>{t(kind)}</b><p>{t(key)}</p><small>{links}</small></article>'
+
+    sections = {}
+    sections["departure"] = item("tip", c+"note", c)
+    rights = {"choose": ("pending", []), "eu": ("eutext", ["eu"]), "ch": ("chtext", ["ch"]), "other": ("othertext", ["other","card"]), "uk": ("uktext", ["uk","card"]), "wa": ("watext", ["uk"]), "nordic": ("nordictext", ["register"])}
+    msg, refs = rights[s]
+    sections["rights"] = item("rule" if refs else "tip", msg, *refs)
+    sections["arrival"] = item("rule","register","register") + item("tip","bank","bank") + item("tip","health","health") + item("tip","tax","register") + item("practice","queue") + item("rule","benefits","benefits")
+    stages = "".join(f"<li>{stage}</li>" for stage in t("flow").split(" → "))
+    sections["deadlines"] = (item("rule","filetax","filetax","late","correct")
+        + item("rule","paypark","paypark","privatepark","penal")
+        + item("tip","bill","bill") + f'<ol class="timeline">{stages}</ol>'
+        + item("rule","record","record"))
+    if c == "it":
+        sections["deadlines"] += item("rule","appealit","art203","art204","polispark")
+    sections["home"] = item("tip","rent") + item("practice","custom") + item("tip","work")
+    sections["road"] = item("rule","priority","priority") + item("rule","speed","speed") + item("rule","winter","winter","belt") + item("tip","park","park","fog") + item("rule","licence","licence")
+    sections["road"] += item("rule","merge","trafik")
+    if c == "it":
+        sections["road"] += item("tip","mergeit","aci","trafik")
+        sections["road"] += merge_figure(l)
+    sections["arrival"] = admin_figure(l) + sections["arrival"]
+    caption = t("cross")
+    bars = "".join(f'<rect x="180" y="{y}" width="28" height="6" fill="#ffffff"/>' for y in range(25,79,11))
+    sections["road"] += item("rule","cross","trafik") + f'<figure><svg viewBox="0 0 340 90" role="img" aria-labelledby="cross-title cross-desc"><title id="cross-title">{caption.split("→")[0]}</title><desc id="cross-desc">{caption}</desc><rect x="8" y="22" width="324" height="62" fill="#5d6b70"/><rect x="62" y="25" width="118" height="54" fill="#8b3f25"/>{bars}<text x="93" y="59" style="fill:white">10 m</text><path d="M224 51h76m-8 -6 8 6 -8 6" stroke="white" fill="none" stroke-width="3"/></svg><figcaption>{caption}</figcaption></figure>' + item("rule","clean","sign","clean")
+    actions = [h+"task"]
+    if h == "family":
+        actions.extend(["leave", "child"])
+    sections["tasks"] = "".join(f'<label class="task"><input type="checkbox"><span>{t(a)}</span></label>' for a in actions)
+    if h == "family":
+        sections["tasks"] += " · ".join(f'<a href="{SOURCES[k][1]}">{SOURCES[k][0]}</a>' for k in ["family","leave"])
+    filters = field("country",COUNTRIES,c) + field("house",HOUSE,h) + field("status",STATUS,s) + field("lang",languages(c),l,NAMES)
+    nav = "".join(f'<a href="#{k}">{t(k)}</a>' for k in sections)
+    content = "".join(f'<section id="{k}"><h2>{t(k)}</h2>{v}</section>' for k,v in sections.items())
+    return f'''<!doctype html><html lang="{l}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{t("title")} · {t(c)} · {t(h)} · {t(s)}</title><link rel="stylesheet" href="style.css"><script defer src="guide.js"></script>
+<a class="skip" href="#guide">{t("skip")}</a><header><span class="flag" aria-hidden="true"></span>Moving to Sweden</header>
+<main><div class="hero"><h1>{t("title")}</h1><p>{t("intro")}</p></div><form id="filters">{filters}<button>{t("apply")} →</button></form>
+<noscript><a href="routes.html">All guides / Tutte le guide / Guías / Guides / Leitfäden</a></noscript>
+<div class="layout" id="guide"><nav>{nav}</nav><div>{content}</div></div></main><footer>{t("review")} · <time datetime="2026-12-07">2026-12-07</time><p>{t("notice")}</p></footer></html>'''
+
+def build():
+    OUT.mkdir(exist_ok=True)
+    links = []
+    for c in COUNTRIES:
+        for h, s, l in product(HOUSE, STATUS, languages(c)):
+            name = filename(c,h,s,l)
+            (OUT/name).write_text(page(c,h,s,l))
+            label = " · ".join(COPY[key][l] for key in [c,h,s])
+            links.append(f'<li lang="{l}"><a href="{name}">{label} ({NAMES[l]})</a></li>')
+    (OUT/"routes.html").write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>All guides</title><link rel="stylesheet" href="style.css"><main><h1>All guides</h1><ul>'+"".join(links)+'</ul></main></html>')
+    (OUT/"index.html").write_text(page("it","solo","choose","it"))
+    for name in ["style.css", "guide.js"]:
+        (OUT/name).write_bytes((ROOT/name).read_bytes())
+
+if __name__ == "__main__":
+    build()
