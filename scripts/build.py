@@ -105,6 +105,7 @@ def page(c, h, s, l):
         ("mobile", item("tip","sim","prepaid") + item("tip","keepnumber","port","bank")),
         ("payments", item("tip","bank","bank") + item("tip","swish","swish") + swish_example),
         ("coverage", item("tip","health","health")),
+        ("primarycare", item("tip","primarychoice","carecontact") + item("rule","primaryphone","careline") + item("tip","primarycost","carecost") + '<p><a class="action" href="https://www.1177.se/hitta-vard/">' + icon("action") + 'Cerca un centro sanitario</a> · Fonti verificate l’8 dicembre 2026</p>'),
         ("allowances",item("rule","benefits","benefits")),
         ("mail", item("tip","digital","mailbox","kivra","myndpost"))]
     stages = "".join(f"<li>{stage}</li>" for stage in t("flow").split(" → "))
