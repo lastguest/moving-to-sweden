@@ -119,12 +119,12 @@ def page(c, h, s, l):
         ("Betalningsmottagare","payee","Transportstyrelsen"),("Bankgiro","recipient","XXX–XXXX"),
         ("OCR","reference","XXXX XXXX"),("Belopp","amount","XXX SEK"),("Förfallodatum","date","20XX–MM–DD")])
     parking += f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("parkpay")}</h3></figcaption>{payment_plate(t, parking=True)}<dl class="key-fields">{parking_rows}</dl><p>{t("paysteps")}</p>{source_link("paypark")} · {source_link("polispark")}</figure>'
-    notices = item("rule","paypark","paypark","privatepark","penal") + parking
+    notices = item("rule","paypark","paypark","privatepark","penal") + item("tip","parkfraud","parkfraud","paypark") + parking
     if c == "it":
         notices += item("rule","appealit","art203","art204","polispark")
     sections["deadlines"] = [
         ("payroll", item("rule","withheld","payrolltax")),
-        ("filing", item("rule","threshold","filinglimit","who") + item("tip","prefilled","filetax","fromabroad") + item("rule","calendarcycle","dates26","datesnow") + item("rule","filetax","late","correct")),
+        ("filing", item("rule","threshold","filinglimit","skv434","who") + item("tip","prefilled","filetax","fromabroad") + item("rule","calendarcycle","dates26","datesnow") + item("rule","filetax","late","correct")),
         ("settlement", item("rule","finalbill","taxrefund","dates26") + item("tip","taxexample")),
         ("trader", item("rule","businessprepay","soletrader")),
         ("notices", notices),
