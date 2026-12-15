@@ -1,76 +1,101 @@
-const aliases = {
-  notices: 'multa multe sanzione verbale ricorso contravvenzione contesto contestare parkeringsanmärkning kontrollavgift',
-  parked: 'parcheggiare parcheggio parcheggi strisce sosta disco orario evitare',
-  recovery: 'multe insolute recupero crediti',
-  driving: 'multe velocità autovelox precedenza',
-  identity: 'numero coordinamento samordningsnummer anagrafe personnummer folkbokföring',
-  returns: 'pant pantautomat pantkvitto vuoti deposito cauzione bottiglie lattine',
-  recycle: 'imballaggi cartone plastica vetro metallo förpackningar',
-  rifiuti: 'rifiuti differenziata soprum miljörum sopnedkast matavfall restavfall',
-  washroom: 'lavanderia lavatrice bucato tvättstuga',
-  scuola: 'scuola prescuola asilo iscrizione scuola materna förskola',
-  italiano: 'italiano madrelingua lingua madre modersmål modersmålsundervisning',
-  permissions: 'affitta locatore autorizzato autorizzazione subaffitto sublocazione consenso BRF andra hand',
-  lavori: 'lavori ristrutturare ristrutturazione permessi',
-  findhome: 'casa affitto annuncio',
-  lease: 'deposito cauzione contratto preavviso',
-  settlement: 'conguaglio tasse rimborso fiscale'
-};
-const common = new Set(('a ad al alla allo ai alle agli da dal dalla dalle di dei del della delle ' +
-  'i gli le lo il la l in nel nella per un una uno e o mi si che chi come dove quando cosa ' +
-  'mio mia miei posso devo sia fare chiedo porto prendere trova').split(' '));
+// Store check marks on this device. Keep the route and search context in this tab.
+(() => {
+  const one = selector => document.querySelector(selector);
+  const namespace = 'moving-to-sweden:';
+  function load(key, persistent = false) {
+    try {
+      const storage = persistent ? localStorage : sessionStorage;
+      return JSON.parse(storage.getItem(namespace + key));
+    } catch { return null; }
+  }
+  function save(key, value, persistent = false) {
+    try {
+      const storage = persistent ? localStorage : sessionStorage;
+      if (value === null) storage.removeItem(namespace + key);
+      else storage.setItem(namespace + key, JSON.stringify(value));
+      return true;
+    } catch { return false; }
+  }
 
-function tokens(text) {
-  return text.toLocaleLowerCase('it').normalize('NFD').replace(/\p{M}/gu, '')
-    .match(/[\p{L}\p{N}]+/gu) || [];
-}
+  const file = location.pathname.split('/').pop() || 'index.html';
+  const route = /^it-(solo|couple|family)-(choose|eu|nordic|ch|other|uk|wa)-it\.html$/;
+  const myList = one('.my-list');
+  const tasks = [...document.querySelectorAll('input[data-task]')];
+  const saved = one('#saved');
+  const reset = one('#reset');
+  function restoreProfile() {
+    if (tasks.length) save('route', file);
+    const profile = load('route');
+    if (!tasks.length && route.test(profile)) myList.href = profile + '#tasks';
+    const resume = one('.topics .resume');
+    if (resume) resume.href = myList.href;
+  }
 
-function createSearch(entries) {
-  const index = entries.map(entry => ({
-    entry,
-    title: tokens(entry.title),
-    keywords: tokens(aliases[entry.id] || ''),
-    body: tokens(entry.text)
-  }));
-
-  return query => {
-    const terms = tokens(query).filter(word => !common.has(word));
-    const words = [...new Set(terms.filter(word => word !== 'senza' && word !== 'con'))];
-    const without = terms.some((term, i) => term === 'senza' && terms[i + 1] === 'pant');
-    const matches = [];
-    for (const {entry, title, keywords, body} of index) {
-      if (without && entry.id === 'returns') continue;
-      let score = 0;
-      for (const word of words) {
-        // Keep the action more specific than the generic subject of a housing question.
-        const weight = words.length > 1 && ['casa', 'affitto', 'paga'].includes(word) ? 0.3 : 1;
-        if (title.includes(word)) score += (keywords.includes(word) ? 12 : 10) * weight;
-        else if (keywords.includes(word)) score += 8 * weight;
-        else if (title.some(t => t.startsWith(word))) score += 6 * weight;
-        else if (keywords.some(t => t.startsWith(word))) score += 4 * weight;
-        else if (body.some(t => t.startsWith(word))) score += weight;
-      }
-      if (words.includes('pant') && entry.id === (without ? 'recycle' : 'returns')) score += 20;
-      if (score >= Math.min(words.length, 2) && score > 0) matches.push({entry, score});
+  function progress() {
+    for (const stage of document.querySelectorAll('.stage')) {
+      const count = stage.querySelectorAll('input:checked').length;
+      stage.querySelector('.progress').textContent = count + ' / ' + stage.querySelectorAll('input').length;
     }
-    return matches.sort((a, b) => b.score - a.score).map(match => match.entry);
-  };
-}
+  }
+  function restoreTasks() {
+    if (!tasks.length) return;
+    const marks = load('tasks', true);
+    if (Array.isArray(marks)) {
+      for (const task of tasks) task.checked = marks.includes(task.dataset.task);
+    }
+    progress();
+  }
+  if (tasks.length) {
+    reset.hidden = false;
+    for (const task of tasks) task.addEventListener('change', () => {
+      const stored = load('tasks', true);
+      const marks = new Set(Array.isArray(stored) ? stored : []);
+      if (task.checked) marks.add(task.dataset.task);
+      else marks.delete(task.dataset.task);
+      saved.textContent = save('tasks', [...marks], true)
+        ? 'Spunte salvate su questo dispositivo.' : 'Spunte valide solo su questa pagina.';
+      progress();
+    });
+    reset.addEventListener('click', () => {
+      if (!confirm('Azzerare le spunte di tutti i percorsi su questo dispositivo?')) return;
+      for (const task of tasks) task.checked = false;
+      saved.textContent = save('tasks', [], true) ? 'Spunte azzerate.' : 'Spunte azzerate solo su questa pagina.';
+      progress();
+    });
+  }
+  restoreProfile();
+  restoreTasks();
+  window.addEventListener('pageshow', () => { restoreProfile(); restoreTasks(); });
+  window.addEventListener('storage', restoreTasks);
 
-function setupSearch(data) {
-  const directory = document.querySelector('.directory');
-  if (directory && window.matchMedia('(min-width: 861px)').matches) directory.open = true;
-  const lookup = document.querySelector('.lookup');
-  const input = document.getElementById('lookup');
+  const share = one('.share');
+  if (share) {
+    const original = share.href;
+    const update = () => {
+      const target = location.hash.slice(1);
+      share.href = original + (target && document.getElementById(target) ? encodeURIComponent('#' + target) : '');
+    };
+    update();
+    window.addEventListener('hashchange', update);
+  }
+
+  const directory = one('.directory');
+  if (directory && matchMedia('(min-width: 861px)').matches) directory.open = true;
+  const dialog = one('dialog');
+  const groups = [...document.querySelectorAll('.groups details')];
+  const input = one('#lookup');
+  const lookup = one('.lookup');
+  const results = one('.results');
   const clear = lookup.querySelector('button');
   const status = lookup.querySelector('[role=status]');
-  const topics = document.querySelector('.topics');
-  const results = document.querySelector('.results');
-  const search = createSearch(JSON.parse(data.textContent));
+  const topics = one('.front .topics');
+  const open = one('.open-search');
+  if (typeof guideIndex === 'undefined' || typeof createSearch !== 'function') return;
+  const search = createSearch(guideIndex);
 
   function render() {
     const query = input.value.trim();
-    topics.hidden = !!query;
+    if (topics) topics.hidden = !!query;
     clear.hidden = !input.value;
     results.hidden = !query;
     results.replaceChildren();
@@ -78,67 +103,111 @@ function setupSearch(data) {
     if (!query) return;
     const matches = search(query);
     if (!matches.length) {
-      status.textContent = 'Nessun risultato. Prova con una parola in italiano o in svedese.';
+      status.textContent = searchMessage(query);
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'show-topics';
-      button.textContent = 'Mostra tutti gli argomenti';
-      button.addEventListener('click', reset);
+      button.textContent = dialog ? 'Prova un’altra ricerca' : 'Mostra tutti gli argomenti';
+      button.addEventListener('click', clearSearch);
       results.append(button);
       return;
     }
     status.textContent = matches.length === 1 ? '1 risultato' : matches.length + ' risultati';
     for (const entry of matches) {
-      const result = document.createElement('a');
-      result.href = entry.href;
-      result.textContent = entry.title;
-      const context = document.createElement('small');
-      context.textContent = entry.group;
-      result.append(context);
-      results.append(result);
+      const row = document.createElement('a');
+      row.href = entry.id === 'checklist' ? myList.href : entry.href;
+      row.textContent = entry.title;
+      const group = document.createElement('small');
+      group.textContent = entry.group;
+      row.append(group);
+      results.append(row);
     }
   }
 
-  function update() {
-    render();
-    history.replaceState({...history.state, query: input.value}, '');
-  }
-  function reset() {
+  function clearSearch() {
     input.value = '';
-    update();
+    render();
     input.focus();
   }
-  function restore() {
-    input.value = history.state?.query || '';
-    if (input.value) {
-      const panel = lookup.closest('details');
-      if (panel) panel.open = true;
-    }
-    render();
+  function openSearch() {
+    if (dialog) dialog.showModal();
+    else one('#argomenti').scrollIntoView();
+    input.focus({preventScroll: true});
   }
-
-  input.addEventListener('input', update);
-  function keyboard(event) {
-    if (event.isComposing) return;
-    if (event.key === 'Escape') {
+  lookup.hidden = false;
+  open.hidden = false;
+  open.addEventListener('click', openSearch);
+  one('.mast a[href="#argomenti"]')?.addEventListener('click', () => {
+    input.value = '';
+    render();
+  });
+  one('.choices a[href="#argomenti"]')?.addEventListener('click', e => {
+    e.preventDefault();
+    openSearch();
+  });
+  clear.addEventListener('click', clearSearch);
+  input.addEventListener('input', render);
+  document.addEventListener('keydown', event => {
+    if (event.isComposing || !(lookup.contains(event.target) || results.contains(event.target))) return;
+    if (event.key === 'Escape' && input.value) {
       event.preventDefault();
-      reset();
+      clearSearch();
     } else if (event.key === 'Enter' && event.target === input) {
       event.preventDefault();
       results.querySelector('a, button')?.focus();
     }
-  }
-  lookup.addEventListener('keydown', keyboard);
-  results.addEventListener('keydown', keyboard);
-  clear.addEventListener('click', reset);
-  window.addEventListener('popstate', restore);
-  lookup.hidden = false;
-  restore();
-}
+  });
 
-if (typeof document !== 'undefined') {
-  const data = document.getElementById('search-index');
-  if (data) setupSearch(data);
-} else {
-  module.exports = {createSearch};
-}
+  // Save only the departing view. Native Back and explicit return links use it.
+  function snapshot() {
+    return {file, hash: location.hash, query: dialog && !dialog.open ? '' : input.value, modal: !!dialog?.open,
+      groups: groups.map(group => group.open), menu: !!directory?.open,
+      top: scrollY, offset: dialog?.scrollTop || 0};
+  }
+  function restore(state) {
+    if (!state || state.file !== file) return;
+    if (directory) directory.open = state.menu;
+    groups.forEach((group, i) => { group.open = !!state.groups[i]; });
+    input.value = state.query;
+    render();
+    if (state.modal && dialog && !dialog.open) dialog.showModal();
+    requestAnimationFrame(() => {
+      scrollTo(0, state.top);
+      if (dialog) dialog.scrollTop = state.offset;
+    });
+  }
+
+  const pending = load('next');
+  save('next', null);
+  const incoming = pending?.to === file ? pending : null;
+  const back = one('.return-link');
+  const origin = incoming?.from || history.state?.origin;
+  if (incoming?.from) {
+    history.replaceState({...history.state, origin, list: incoming.list}, '');
+  }
+  if (back && origin && /^[a-z0-9-]+\.html$/.test(origin.file)) {
+    back.href = origin.file + origin.hash;
+    back.textContent = origin.query ? '← Torna ai risultati'
+      : history.state?.list ? '← Torna alla checklist' : '← Torna all’indice';
+    back.hidden = false;
+  }
+  document.addEventListener('click', event => {
+    const a = event.target.closest('a');
+    if (!a || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (a.origin !== location.origin) return;
+    if (dialog?.open && a.pathname === location.pathname) dialog.close();
+    if (a.pathname === location.pathname) return;
+    const state = snapshot();
+    history.replaceState({...history.state, guide: state}, '');
+    const to = a.pathname.split('/').pop();
+    if (a === back) save('next', {to, restore: origin});
+    else if (a.closest('.step, .topics, .results')) {
+      save('next', {to, from: state, list: !!a.closest('.step')});
+    }
+  });
+  if (incoming?.restore) restore(incoming.restore);
+  else if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') restore(history.state?.guide);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restore(history.state?.guide);
+  });
+})();
