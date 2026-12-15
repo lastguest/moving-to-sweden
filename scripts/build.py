@@ -150,7 +150,7 @@ def page(c, h, s, l):
         ("permissions", permissions),
         ("handover",item("practice","custom")),
         ("washroom", item("practice","laundry","wash")),
-        ("recycle", item("practice","wastehome","chute") + waste),
+        ("recycle", item("practice","wastehome","chute") + item("rule","nearpack","packlaw","packinfo") + item("tip","findpack","packagreement") + waste),
         ("returns",deposit),
         ("neighbours",item("rule","noiserules","noisefest","noisebuild") + item("tip","noisetip") + neighbour_note)]
     sections["office"] = [
@@ -185,6 +185,7 @@ def page(c, h, s, l):
         actions.extend(["leave", "child"])
     sections["tasks"] = "".join(f'<label class="task"><input type="checkbox"><span>{t(a)}</span></label>{glossary(a,l)}' for a in actions)
     if h == "family":
+        sections["tasks"] += item("rule","italianclass","schoollang") + item("tip","askclass","schoolapplication")
         sections["tasks"] += " · ".join(source_link(k) for k in ["family","leave"])
     def choices(key,values,selected):
         links = []
