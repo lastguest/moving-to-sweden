@@ -1,14 +1,17 @@
 """Build pre-rendered guides with only the Python standard library."""
 from pathlib import Path
+from functools import lru_cache
+from navigation import catalogue, directory, itinerary, symbol
 from hashlib import sha256
 from html import escape
 from itertools import product
 from lexicon import annotate
-from terms import PASSAGES, icon
+from terms import icon
 from seo import entrance, metadata, discovery, public
 from urllib.parse import quote
 from merge import merge_figure
-from diagrams import parking_slip, admin_figure, building_plate, payment_plate
+from diagrams import admin_figure, building_plate, payment_plate
+from articles import ARTICLES, article_content, article_link
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
@@ -24,7 +27,7 @@ HOUSE = ["solo", "couple", "family"]
 STATUS = ["choose", "eu", "nordic", "ch", "other", "uk", "wa"]
 
 def rows(name):
-    lines = (ROOT / "data" / (name + ".tsv")).read_text().splitlines()
+    lines = (ROOT / "data" / (name + ".tsv")).read_text(encoding="utf-8").splitlines()
     return [line.split("\t") for line in lines if line and not line.startswith("#")]
 
 COPY = {r[0]: dict(zip(LANG, r[1:], strict=True)) for name in ("text", "life", "social", "updates", "deadlines", "interface", "merge", "chapters") for r in rows(name)}
@@ -64,10 +67,24 @@ LANDINGS = {pair:ARCHIVED_LANDINGS[pair] for pair in PUBLIC_EDITIONS}
 
 MAP_WATERMARK = '<img class="map-watermark" src="assets/italia-svezia.svg" width="290" height="365" alt="" aria-hidden="true">'
 
-def masthead(c,l,*profile):
-    return f'<header class="mast"><a class="brand" href="{entrance(c,l)}"><img src="assets/guida-logo.png" alt="" width="34" height="40">{COPY["title"][l]}</a></header>'
+def masthead(home, profile):
+    base = "" if home else "index.html"
+    checklist = "#tasks" if profile else base + "#paths"
+    return f"""<header class="mast"><a class="brand" href="index.html">
+<img src="assets/guida-logo.png" alt="" width="34" height="40">Italia <span>→</span> Svezia</a>
+<nav aria-label="Navigazione principale"><a href="{base}#argomenti">{symbol("index")}Indice</a><a href="{checklist}">{symbol("check")}Checklist</a></nav></header>"""
 
-def page(c, h, s, l):
+
+def document(meta, content, footer, *, home=False, search=True, profile=False):
+    script = '<script defer src="guide.js?v=4"></script>' if search else ""
+    return f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+{meta}{HEAD_ASSETS}{script}</head><body>
+<a class="skip" href="#guide">Vai alla guida</a>{masthead(home, profile)}
+<main id="guide">{content}</main><footer>{footer}</footer></body></html>"""
+
+
+def editorial(l):
     def t(key):
         value = COPY[key][l]
         assert value != "—", (key, l)
@@ -85,11 +102,24 @@ def page(c, h, s, l):
         return f'<article class="callout {kind}"><b>{t(kind)}</b><p>{emphasis(key,l,t(key))}</p><small>{links}</small>{glossary(key,l)}{booking}</article>'
 
 
-    sections = {}
-    sections["departure"] = item("tip", c+"note", c)
+    return t, item
+
+def article_body(key):
+    t, item = editorial("it")
+    body = article_content(key, t, item, source_link)
+    return chapter(body, key, "it").replace("<h3>", "<h2>").replace("</h3>", "</h2>")
+
+def residence(s, item):
     rights = {"choose": ("pending", []), "eu": ("eutext", ["eu"]), "ch": ("chtext", ["ch"]), "other": ("othertext", ["other","card"]), "uk": ("uktext", ["uk","card"]), "wa": ("watext", ["uk"]), "nordic": ("nordictext", ["register"])}
     msg, refs = rights[s]
-    sections["rights"] = item("rule" if refs else "tip", msg, *refs)
+    return item("rule" if refs else "tip", msg, *refs)
+
+
+def sections_for(c, h, s, l):
+    t, item = editorial(l)
+    sections = {}
+    sections["departure"] = item("tip", c+"note", c)
+    sections["rights"] = residence(s, item)
     swish_example = f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("swishdemo")}</h3></figcaption><dl><dt lang="sv">Mottagare</dt><dd>{t("fiction")} · {t("payee")}</dd><dt lang="sv">Belopp</dt><dd>85 SEK · {t("amount")}</dd></dl></figure>'
     apps = [("Swish","563204724","se.bankgirot.swish"),("BankID","433151512","com.bankid.bus"),
             ("Kivra","588705123","com.kivra.Kivra"),("1177","1441948105","se.vardguiden1177")]
@@ -114,28 +144,26 @@ def page(c, h, s, l):
                       ("OCR / referensnummer","reference","XXXX XXXX")]
     invoice_rows = "".join(f'<dt lang="sv">{sw}</dt><dd><strong>{value}</strong><span>{t(label)}</span></dd>' for sw,label,value in invoice_fields)
     example = f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("facsimile")}</h3></figcaption>{payment_plate(t)}<dl class="key-fields">{invoice_rows}</dl>{source_link("invoice")} · {source_link("giro")}</figure>'
-    parking = f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("parkingdemo")}</h3></figcaption>{parking_slip(t)}<dl><dt lang="sv">Parkeringsanmärkning</dt><dd>{t("publicnotice")}</dd><dt lang="sv">Kontrollavgift</dt><dd>{t("privatenotice")}</dd></dl>{source_link("privatepark")} · {source_link("slipmalmo")}</figure>'
-    parking_rows = "".join(f'<dt lang="sv">{sw}</dt><dd><strong>{value}</strong><span>{t(label)}</span></dd>' for sw,label,value in [
-        ("Betalningsmottagare","payee","Transportstyrelsen"),("Bankgiro","recipient","XXX–XXXX"),
-        ("OCR","reference","XXXX XXXX"),("Belopp","amount","XXX SEK"),("Förfallodatum","date","20XX–MM–DD")])
-    parking += f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("parkpay")}</h3></figcaption>{payment_plate(t, parking=True)}<dl class="key-fields">{parking_rows}</dl><p>{t("paysteps")}</p>{source_link("paypark")} · {source_link("polispark")}</figure>'
-    notices = item("rule","paypark","paypark","privatepark","penal") + item("tip","parkfraud","parkfraud","paypark") + parking
-    if c == "it":
-        notices += item("rule","appealit","art203","art204","polispark")
+    notices = ('<p>Controlla se hai ricevuto una parkeringsanmärkning (avviso pubblico) '
+               'o una kontrollavgift (addebito privato).</p>'
+               f'<p>{article_link("notices")}</p>'
+               f'<p id="slip-title"><a id="slip-desc" href="{ARTICLES["notices"][0]}#esempio">'
+               'Riconoscere l’avviso sul facsimile →</a></p>' + glossary("noticeguide", l))
     sections["deadlines"] = [
         ("payroll", item("rule","withheld","payrolltax")),
         ("filing", item("rule","threshold","filinglimit","skv434","who") + item("tip","prefilled","filetax","fromabroad") + item("rule","calendarcycle","dates26","datesnow") + item("rule","filetax","late","correct")),
         ("settlement", item("rule","finalbill","taxrefund","dates26") + item("tip","taxexample")),
         ("trader", item("rule","businessprepay","soletrader")),
-        ("notices", notices),
         ("bills", item("tip","inboxdue","mailbox") + item("tip","bill","bill") + example),
         ("recovery", f'<ol class="timeline">{stages}</ol>' + item("rule","record","record"))]
     role_rows = "".join(f'<dt lang="sv">{name}</dt><dd>{t(key)}</dd>' for name,key in [
         ("Hyresrätt","ten1"),("Bostadsrätt","ten2"),("Äganderätt","ten3"),("Andrahandskontrakt","ten4")])
     roles = f'<figure class="specimen"><figcaption><h3>{t("roles")}</h3></figcaption><dl>{role_rows}</dl>{source_link("tenure")}</figure>'
-    permissions = item("rule","rentapproval","brflaw","tenure")
-    if c == "it":
-        permissions += item("rule","rentitaly","italyrent")
+    permissions = (f'<p>Subaffitto · {article_link("permissions")}</p>'
+                   '<p><a href="#lavori">Verificare i permessi per i lavori →</a></p>'
+                   '<h4 id="lavori">Lavori nell’appartamento</h4>'
+                   + item("rule", "renovation", "brflaw")
+                   + '<p><a href="#neighbours">Avvisare i vicini e controllare gli orari →</a></p>')
     signs = [("Matavfall","food"),("Restavfall","residual"),("Förpackningar","packaging"),
              ("Återvinningscentral","centre")]
     sorting = "".join(f'<dt lang="sv">{word}</dt><dd>{t(meaning)}</dd>' for word,meaning in signs)
@@ -145,12 +173,15 @@ def page(c, h, s, l):
     deposit = item("tip","pantreturn","pantcode") + receipt + item("practice","pantoptions","pantshop","pantexpress")
     neighbour_note = f'<figure class="specimen"><figcaption>{t("notetitle")}</figcaption><blockquote lang="sv">Hej grannar! Den 12 juni kl. 17–20 firar vi en födelsedag hemma. Det kan höras lite musik. Ursäkta om vi stör. Tack för förståelsen! [Namn]</blockquote><p>{t("notetrans")}</p></figure>'
     sections["home"] = [
-        ("findhome", roles + item("tip","brfcontact","brflaw","brfhost") + f'<a href="#permissions">{t("permissions") } →</a>' + item("tip","rent") + item("tip","occupants","roomad") + item("rule","housingbias","housingdo")),
-        ("lease", item("rule","rentlaw","privatelaw") + item("rule","protect","tenancy")),
+        ("findhome", f'<p>{article_link("permissions")}</p>' + roles + glossary("roles", l) + item("tip","occupants","roomad") + item("rule","housingbias","housingdo")),
+        ("lease", item("tip","depositterms") + item("rule","rentlaw","privatelaw") + item("rule","protect","tenancy")),
         ("permissions", permissions),
-        ("handover",item("practice","custom")),
+        ("handover", item("practice","custom") + item("tip","inspectflat")
+         + '<p><a href="#washroom">Prenotare la lavanderia →</a> · '
+           '<a href="#recycle">Trovare il locale rifiuti →</a></p>')]
+    sections["quotidiana"] = [
         ("washroom", item("practice","laundry","wash")),
-        ("recycle", item("practice","wastehome","chute") + item("rule","nearpack","packlaw","packinfo") + item("tip","findpack","packagreement") + waste),
+        ("recycle", f'<p>{article_link("recycle")}</p><p><a href="#returns">Recuperare il deposito sui vuoti →</a></p>' + item("practice","wastehome","chute") + waste),
         ("returns",deposit),
         ("neighbours",item("rule","noiserules","noisefest","noisebuild") + item("tip","noisetip") + neighbour_note)]
     sections["office"] = [
@@ -179,53 +210,123 @@ def page(c, h, s, l):
     sections["road"] = [
         ("prepare", item("rule","licence","licence") + item("rule","winter","winter","belt") + item("tip","visibility","fog")),
         ("driving", item("rule","priority","priority") + item("rule","speed","speed")),
-        ("enter", merge), ("parked", item("tip","park","park") + parking_rules)]
+        ("enter", merge), ("parked", f'<p>{article_link("notices")}</p>' + item("tip","park","park") + parking_rules),
+        ("notices", notices)]
     actions = [h+"task"]
     if h == "family":
         actions.extend(["leave", "child"])
     sections["tasks"] = "".join(f'<label class="task"><input type="checkbox"><span>{t(a)}</span></label>{glossary(a,l)}' for a in actions)
     if h == "family":
-        sections["tasks"] += item("rule","italianclass","schoollang") + item("tip","askclass","schoolapplication")
+        sections["tasks"] = (f'<div id="scuola"><p>{article_link("italiano")}</p>'
+                             + sections["tasks"] + '</div>')
         sections["tasks"] += " · ".join(source_link(k) for k in ["family","leave"])
-    def choices(key,values,selected):
+    return sections
+
+
+@lru_cache(maxsize=1)
+def topics():
+    sections = sections_for("it", "family", "choose", "it")
+    t, item = editorial("it")
+    sections["rights"] += " ".join(t(s) + " " + residence(s, item) for s in STATUS[1:])
+    return catalogue(COPY, sections,
+                     {k: article_body(k) for k in ARTICLES})
+
+
+def page(c, h, s, l, *, neutral=False):
+    t, item = editorial(l)
+    sections = sections_for(c, h, s, l)
+    def choices(key, values, selected):
         links = []
         for value in values:
             target = filename(c,value,s,l) if key=="house" else filename(c,h,value,l)
             label = t(value)
-            links.append(f'<span aria-current="true">{label}</span>' if value==selected else f'<a href="{target}">{label}</a>')
+            suffix = "#tasks" if key == "house" else "#rights"
+            links.append(f'<span aria-current="true">{label}</span>' if value==selected else f'<a href="{target}{suffix}">{label}</a>')
         return f'<p><strong>{t(key)}</strong></p><ul class="route-options">'+''.join(f'<li>{link}</li>' for link in links)+'</ul>'
-    filters = choices("house",HOUSE,h) + choices("status",STATUS,s)
 
-    for key,sub in [("departure","before"),("rights","basis"),("tasks","checklist")]:
+    title, description = LANDINGS[c,l]
+    headings = {"home": "Casa e affitti", "quotidiana": "Vita quotidiana", "deadlines": "Tasse, fatture e debiti"}
+    if neutral:
+        name = "guida.html"
+        label = "Guida per argomento"
+        headings["tasks"] = "Scuola e famiglia"
+        profile = ""
+        # Show each status without assigning the reader a household.
+        for status in STATUS[1:]:
+            detail = residence(status, item)
+            sections["rights"] += f'<details class="status"><summary>{t(status)}</summary>{detail}</details>'
+    else:
+        name = filename(c,h,s,l)
+        label = f"{COPY[h][l]} · {COPY[s][l]}"
+        filters = choices("house",HOUSE,h) + choices("status",STATUS,s)
+        profile = f'<details class="settings"><summary>{t("edit")}</summary><div id="profilo">{filters}</div></details>'
+        sections["rights"] += f'<a href="#profilo">Cambia cittadinanza o status ↑</a>'
+        sections["tasks"] = (f'<p class="profile">{t(h)} · {t(s)} · <a href="#profilo">Modifica percorso</a></p>'
+                             '<p class="note">Se cambi percorso, le spunte si azzerano. Verifica le scadenze nelle singole schede.</p>'
+                             + '<h3>Per il tuo nucleo</h3>' + sections["tasks"] + itinerary(topics(), h))
+        sections = {"tasks": sections.pop("tasks"), **sections}
+
+    for key, sub in [("departure","before"),("rights","basis"),("tasks","checklist")]:
         sections[key] = [(sub,sections[key])]
-    nav, content = "", ""
+    content = ""
     for n,(key,groups) in enumerate(sections.items(),1):
-        entries, blocks = "", ""
-        if key == "social":
+        blocks = ""
+        if key == "home":
+            blocks = '<p><a href="#quotidiana">Lavanderia, rifiuti, vuoti e vicini →</a></p>'
+        elif key == "deadlines":
+            blocks = f'<p>{article_link("notices")}</p>'
+        elif key == "social":
             blocks = f'<p><a href="#office">{t("office")} →</a></p>'
         for i,(sub,fragment) in enumerate(groups,1):
             if len(groups) == 1:
                 blocks += f'<div class="single-topic" id="{sub}">{chapter(fragment,sub,l)}</div>'
                 continue
             number = f"{n:02d}.{i}"
-            entries += f'<a href="#{sub}">{t(sub)}</a>'
             block = chapter(fragment,sub,l).replace("<h3>","<h4>").replace("</h3>","</h4>")
             blocks += f'<div class="subchapter" id="{sub}"><h3><span>{number}</span> {t(sub)}</h3>{block}</div>'
-        if entries:
-            nav += f'<details><summary>{t(key)}</summary>{entries}</details>'
-        else:
-            nav += f'<a class="chapter-link" href="#{key}">{t(key)}</a>'
-        content += f'<section id="{key}"><h2>{t(key)}</h2>{blocks}</section>'
-    title, description = LANDINGS[c,l]
-    meta = metadata(f"{title} · {COPY[h][l]} · {COPY[s][l]}",description,filename(c,h,s,l),l)
-    share_label = {"en":"Share this guide by email","it":"Condividi la guida via email","es":"Compartir la guía por correo","fr":"Partager le guide par courriel","de":"Leitfaden per E-Mail teilen"}[l]
-    mail = "mailto:?subject=" + quote(title) + "&amp;body=" + quote(public(filename(c,h,s,l)),safe="")
-    return f'''<!doctype html><html lang="{l}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-{meta}{HEAD_ASSETS}<script defer src="guide.js?v=3"></script>
-{MAP_WATERMARK}<a class="skip" href="#guide">{t("skip")}</a>{masthead(c,l,h,s)}
-<main><div class="guide-head"><div class="rubric">{t("edition")} / {t(c)}</div><h1>{t("title")}</h1><p class="profile">{t(h)} · {t(s)}</p></div><details class="settings"><summary>{t("edit")}</summary>{filters}</details>
+        heading = headings[key] if key in headings else t(key)
+        content += f'<section id="{key}"><h2>{heading}</h2>{blocks}</section>'
+    meta = metadata(f"{title} · {label}",description,name,l)
+    mail = "mailto:?subject=" + quote(title) + "&amp;body=" + quote(public(name),safe="")
+    intro = "Guida per argomento" if neutral else "Il tuo trasferimento"
+    body = f"""<div class="guide-head"><h1>{intro}</h1>{profile}</div>
+<div class="layout"><aside class="toc"><details class="directory"><summary>Indice e ricerca</summary>
+{directory(topics(), None if neutral else h)}</details></aside><div class="reading">{content}</div></div>"""
+    footer = f'<p><a href="{mail}">{icon("action")}Condividi la guida via email</a></p>{t("review")} · <time datetime="2026-12-07">2026-12-07</time><p>{t("notice")}</p>'
+    return document(meta, body, footer, profile=not neutral)
 
-<div class="layout" id="guide"><aside class="toc"><nav aria-label="Indice della guida"><div class="lookup" hidden><label for="lookup">Cerca nella guida</label><div><input id="lookup" type="search" autocomplete="off"><button type="button" hidden>Azzera</button></div><p role="status" aria-live="polite"></p></div><div class="results" hidden></div><div class="topics">{nav}</div></nav></aside><div class="reading">{content}</div></div></main><footer><p><a href="{mail}">{icon("action")}{share_label}</a></p>{t("review")} · <time datetime="2026-12-07">2026-12-07</time><p>{t("notice")}</p></footer></html>'''
+
+def task_page(key):
+    entry = topics()[key]
+    title = entry["title"]
+    group = entry["group"]
+    meta = metadata(title + " · Italia → Svezia", LANDINGS["it", "it"][1], entry["href"], "it")
+    related = "".join(f'<a href="{e["href"]}">{escape(e["title"])}</a>'
+                      for k,e in topics().items() if e["group"] == group and k != key)
+    body = f"""<div class="article-layout"><div class="answer">
+<p class="rubric"><a href="index.html#argomenti">Indice</a> / {group}</p>
+<h1>{escape(title)}</h1>{article_body(key)}</div>
+<aside class="related"><h2>{group}</h2>{related}<a class="back" href="index.html#argomenti">← Tutti gli argomenti</a></aside></div>"""
+    return document(meta, body, COPY["frontnotice"]["it"], search=False)
+
+
+def home_page(c, l, title, description):
+    head = metadata(title,description,entrance(c,l),l,{})
+    labels = {"solo":"Da solo o da sola","couple":"In coppia senza figli","family":"In famiglia con figli"}
+    routes = "".join(f'<li><a href="{filename(c,h,"choose",l)}#tasks">{labels[h]} <span aria-hidden="true">→</span></a></li>' for h in HOUSE)
+    body = f"""<div class="front">
+<div class="cover"><div class="cover-copy"><p class="rubric">Manuale da campo</p>
+<h1>Guida pratica alla <br>vita <em>in Svezia</em></h1>
+<p class="deck">Dall’Italia alla Svezia, dai primi documenti alle piccole cose di ogni giorno.</p></div>
+<div class="art">{MAP_WATERMARK}<img class="book" src="assets/copertina.webp" alt="" width="560" height="640"></div>
+<div class="choices"><a href="#paths">Mi sto trasferendo <span aria-hidden="true">↓</span></a>
+<a href="#argomenti">Cerca un argomento <span aria-hidden="true">↓</span></a></div></div>
+<section id="argomenti" tabindex="-1"><h2>Indice della guida</h2>{directory(topics(), home=True)}</section>
+<section id="paths" tabindex="-1"><p class="rubric">Mi sto trasferendo</p><h2>Chi parte?</h2>
+<p>Scegli la tua checklist. Puoi indicare la cittadinanza o lo status di soggiorno per ogni persona.</p>
+<ul class="house-links">{routes}</ul></section></div>"""
+    return document(head, body, COPY["frontnotice"][l], home=True)
+
 
 def build():
     OUT.mkdir(exist_ok=True)
@@ -233,28 +334,20 @@ def build():
     parked = f'<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Edizione sospesa · Guida pratica alla vita in Svezia</title>{HEAD_ASSETS}<main class="guide-head"><h1>Questa edizione è sospesa</h1><p>La guida attualmente disponibile è in italiano e riguarda chi parte dall’Italia.</p><a href="index.html">Apri la guida dall’Italia</a></main></html>'
     for c,l in ARCHIVED_LANDINGS:
         if (c,l) not in PUBLIC_EDITIONS:
-            (OUT/entrance(c,l)).write_text(parked)
+            (OUT/entrance(c,l)).write_text(parked, encoding="utf-8")
         for h,s in product(HOUSE,STATUS):
             name = filename(c,h,s,l)
             if (c,l) not in PUBLIC_EDITIONS:
-                (OUT/name).write_text(parked)
+                (OUT/name).write_text(parked, encoding="utf-8")
                 continue
-            (OUT/name).write_text(page(c,h,s,l))
+            (OUT/name).write_text(page(c,h,s,l), encoding="utf-8")
             links.append(f'<li><a href="{name}">{COPY[h][l]} · {COPY[s][l]}</a></li>')
-    (OUT/"routes.html").write_text(f'<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Percorsi disponibili</title><meta name="robots" content="noindex,follow">{HEAD_ASSETS}<main><h1>Percorsi disponibili</h1><ul>'+"".join(links)+'</ul></main></html>')
+    (OUT/"routes.html").write_text(f'<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Percorsi disponibili</title><meta name="robots" content="noindex,follow">{HEAD_ASSETS}<main><h1>Percorsi disponibili</h1><ul>'+"".join(links)+'</ul></main></html>', encoding="utf-8")
     for (c,l),(title,description) in LANDINGS.items():
-        path = entrance(c,l)
-        head = metadata(title,description,path,l,{})
-        def t(key):
-            return escape(COPY[key][l])
-        labels = {"solo":"Da solo o da sola","couple":"In coppia senza figli","family":"In famiglia con figli"}
-        routes = "".join(f'<li><a href="{filename(c,h,"choose",l)}">{labels[h]} <span aria-hidden="true">→</span></a></li>' for h in HOUSE)
-        (OUT/path).write_text(f'''<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}{HEAD_ASSETS}</head><body>{MAP_WATERMARK}<div class="front-sheet"><a class="skip" href="#paths">{t("skip")}</a><header class="mast"><span class="brand">Italia → Svezia</span></header><main class="front">
-
-<div class="front-spread"><div class="front-title"><h1>{escape(title)}</h1><p class="front-subtitle">Per orientarsi, trasferirsi e vivere in Svezia, partendo dall’Italia.</p><p>{t("frontintro")}</p><p>{t("frontdetail")}</p></div>
-<img class="front-cover" src="assets/copertina.webp" alt="Manuale verde con rosa dei venti e segnalibri italiano e svedese" width="560" height="640">
-<section id="paths"><h2>Consulta la guida</h2><ul class="house-links">{routes}</ul></section></div>
-</main></div><footer>{t("frontnotice")}</footer></body></html>''')
+        (OUT/entrance(c,l)).write_text(home_page(c, l, title, description), encoding="utf-8")
+    (OUT/"guida.html").write_text(page("it", "family", "choose", "it", neutral=True), encoding="utf-8")
+    for key,(path,_) in ARTICLES.items():
+        (OUT/path).write_text(task_page(key), encoding="utf-8")
     for verification in (ROOT / "verification").glob("google*.html"):
         (OUT / verification.name).write_bytes(verification.read_bytes())
     discovery(OUT,[entrance(c,l) for c,l in LANDINGS])

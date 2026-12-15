@@ -1,5 +1,12 @@
 """Terms are bound to editorial passages, independent of inflection or translation."""
 PASSAGES = {
+    # Keep glossary targets at their shared addresses after procedures move.
+    "noticeguide": ("Belopp", "Förfallodatum", "Mottagare / betalningsmottagare",
+                    "OCR / referensnummer", "SEK", "Transportstyrelsen / Polisen"),
+    "roles": ("Förening",),
+    "renovation": ("Hyresnämnden",),
+    "wastehome": ("Bostadsrättsförening / BRF", "Fastighetsnära insamling"),
+    "italianclass": ("Modersmålsundervisning",),
     "register": ("Samordningsnummer", "Personnummer", "Folkbokföring", "Skatteverket"),
     "bank": ("BankID", "Personnummer"),
     "health": ("Försäkringskassan", "1177 / vårdcentral", "EU-kort"),
@@ -14,7 +21,7 @@ PASSAGES = {
     "uktext": ("Uppehållstillstånd", "Utträdesavtalet"),
     "chtext": ("Uppehållstillstånd",), "watext": ("Utträdesavtalet", "Uppehållsrätt"),
     "nordictext": ("Folkbokföring", "Skatteverket"),
-    "familytask": ("Förskola",), "leave": ("Föräldrapenning","Försäkringskassan"),
+    "familytask": ("Förskola", "Modersmålsundervisning"), "leave": ("Föräldrapenning","Försäkringskassan"),
     "paypark": ("Parkeringsanmärkning", "Kontrollavgift"),
     "appealit": ("Parkeringsanmärkning", "Transportstyrelsen / Polisen"),
     "bill": ("Kronofogden",), "record": ("Kronofogden", "Betalningsföreläggande", "Betalningsanmärkning"),
