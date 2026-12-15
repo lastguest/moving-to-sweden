@@ -19,6 +19,7 @@ jobs:
           set -o pipefail
           gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" | tar -xz --strip-components=1
       - run: python3 scripts/test.py
+      - run: node --test scripts/search.test.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
