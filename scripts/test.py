@@ -1,12 +1,11 @@
 """Validate rendered guides and relative links in every supported combination."""
-import json
 import re
 import unittest
 from html import unescape
 from html.parser import HTMLParser
 from itertools import product
 from urllib.parse import urlsplit
-from build import build, COUNTRIES, HOUSE, STATUS, OUT, COPY, GLOSSARY, languages, filename
+from build import build, topics, COUNTRIES, HOUSE, STATUS, OUT, COPY, GLOSSARY, languages, filename
 from legacy_anchors import ANCHORS, definitions
 
 ARTICLES = {
@@ -61,7 +60,7 @@ class GuideTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         build()
-        paths = ["index.html", "guida.html", "routes.html", *ARTICLES.values()]
+        paths = ["guida.html", "routes.html", *{e["href"].split("#")[0] for e in topics().values()}]
         paths += [filename("it", h, s, "it") for h, s in product(HOUSE, STATUS)]
         cls.pages = {name: Page(name) for name in paths}
 
@@ -100,29 +99,68 @@ class GuideTest(unittest.TestCase):
         self.assertTrue({"paths", "argomenti", "lookup", "search-index"} <= home.ids)
         self.assertIn("Mi sto trasferendo", home.body)
         self.assertIn("Cerca un argomento", home.body)
-        data = re.search(r'<script [^>]*id="search-index"[^>]*>(.*?)</script>', home.html, re.S)
-        entries = json.loads(data[1])
-        links = {item["id"]: item["href"] for item in entries}
-        self.assertEqual(len(links), len(entries))
-        for item in entries:
-            self.assertIn(item["href"], home.links)
-            self.assertTrue(item["title"] and item["group"])
+        links = {k: item["href"] for k, item in topics().items()}
+        self.assertEqual(len(set(links.values())), len(links))
+        for key, url in links.items():
+            self.assertIn(url, home.links, key)
+            self.assertLessEqual(home.taps[url], 2)
+            self.assertFalse(url.startswith('guida.html'))
+            if key != "checklist":
+                target = self.pages[url.split("#")[0]]
+                self.assertEqual(target.body.count("<h1>"), 1)
+                self.assertIn('class="share"', target.body)
+                self.assertIn(f'<aside class="related"><h2>{topics()[key]["group"]}</h2>', target.body)
+                body, related = target.body.split('<aside class="related">')
+                links_in_body = set(re.findall(r'href="([^"]+)"', body.split('</h1>', 1)[1]))
+                links_below = set(re.findall(r'href="([^"]+)"', related.split('</aside>', 1)[0]))
+                self.assertFalse(links_in_body & links_below, key)
+                self.assertIn('class="open-search"', target.body)
+                self.assertIn('href="index.html#argomenti"', target.body)
+                for ident in re.findall(r'<a class="term-ref" href="#([^"]+)', target.body):
+                    self.assertIn(ident, target.ids)
+                if "#" in url:
+                    self.assertIn(f'<h2 id="{key}">', target.body)
         for topic, target in ARTICLES.items():
             self.assertEqual(links[topic], target)
-            self.assertLessEqual(home.taps[target], 2)
+            self.assertEqual(home.taps[target], 1)
         manual = self.pages["guida.html"].body
-        topics = set(re.findall(r'class="subchapter" id="([^"]+)"', manual))
-        topics.update(("washroom", "returns", "scuola", "lavori", "pramnaps", "shoes",
-                       "departure", "rights"))
-        for topic in topics - ARTICLES.keys():
-            self.assertEqual(links[topic], f"guida.html#{topic}")
-        self.assertIn("guida.html#recycle", links.values())
+        for key in re.findall(r'class="subchapter" id="([^"]+)"', manual):
+            self.assertIn(key, links)
         for h, s in product(HOUSE, STATUS):
             page = self.pages[filename("it", h, s, "it")]
-            for entry in entries:
-                url = entry["href"]
-                self.assertTrue(url in page.links or url.removeprefix("guida.html") in page.links,
-                                (h, s, url))
+            self.assertTrue(set(links.values()).issubset(page.links))
+
+    def test_decision_pages(self):
+        for topic, anchors in {"notices": ["pubblico", "privato", "esempio", "falso"],
+                               "permissions": ["inquilino", "cooperativa", "identita"]}.items():
+            page = self.pages[ARTICLES[topic]]
+            menu = page.body.split('<nav class="decision"', 1)[1].split('</nav>', 1)[0]
+            self.assertLess(page.body.index(menu), page.body.index('class="callout'))
+            for anchor in anchors:
+                self.assertIn(f'href="#{anchor}"', menu)
+                self.assertIn(anchor, page.ids)
+        self.assertIn('href="cercare-casa.html"', self.pages[ARTICLES["permissions"]].body)
+        self.assertIn('href="scuola.html"', self.pages[ARTICLES["italiano"]].body)
+
+    def test_checklists(self):
+        profiles = {}
+        for h, s in product(HOUSE, STATUS):
+            body = self.pages[filename("it", h, s, "it")].body
+            steps = re.findall(r'<div class="step">(.*?)</div>', body)
+            ids = set(re.findall(r'data-task="([^"]+)"', body))
+            self.assertEqual(len(steps), len(ids))
+            self.assertEqual(body.count('class="stage"'), 4)
+            self.assertIn('id="reset"', body)
+            for row in steps:
+                self.assertEqual(row.count("<input "), 1)
+                self.assertEqual(row.count("<a "), 1)
+                self.assertIn('</label><a href=', row)
+            self.assertEqual(profiles.setdefault(h, ids), ids)
+        common = set.intersection(*profiles.values())
+        self.assertTrue({"residence","insurance","landlord","keys","doctor"} <= common)
+        self.assertIn("school-place", profiles["family"] - profiles["solo"] - profiles["couple"])
+        self.assertIn("partner-docs", profiles["couple"] - profiles["solo"] - profiles["family"])
+        self.assertIn("budget", profiles["solo"] - profiles["couple"] - profiles["family"])
 
     def test_articles(self):
         for topic, key in {"notices": "paypark", "recycle": "findpack",
@@ -135,7 +173,7 @@ class GuideTest(unittest.TestCase):
                 self.assertIn("Regola ufficiale", page.body)
                 self.assertIn("Consiglio pratico", page.body)
                 self.assertIn('class="reference"', page.body)
-        self.assertIn("guida.html#returns", self.pages[ARTICLES["recycle"]].links)
+        self.assertIn("pant.html", self.pages[ARTICLES["recycle"]].links)
 
     def test_routes(self):
         for c in COUNTRIES:

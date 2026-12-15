@@ -31,7 +31,7 @@ def parking_examples(t, source_link):
             f'<dl><dt lang="sv">Parkeringsanmärkning</dt><dd>{t("publicnotice")}</dd>'
             f'<dt lang="sv">Kontrollavgift</dt><dd>{t("privatenotice")}</dd></dl>'
             f'{source_link("privatepark")} · {source_link("slipmalmo")}</figure>'
-            f'<figure class="specimen"><figcaption><b>{t("sample")}</b>'
+            f'<figure class="specimen" id="pagamento"><figcaption><b>{t("sample")}</b>'
             f'<h3>{t("parkpay")}</h3></figcaption>{payment_plate(t, parking=True)}'
             f'<dl class="key-fields">{rows}</dl><p>{t("paysteps")}</p>'
             f'{source_link("paypark")} · {source_link("polispark")}</figure>')
@@ -40,12 +40,22 @@ def parking_examples(t, source_link):
 def article_content(key, t, item, source_link):
     if key == "notices":
         return (
-            '<p>Leggi il titolo dell’avviso. La procedura cambia in base a chi lo ha emesso.</p>'
+            '<nav class="decision" aria-labelledby="tipo-avviso">'
+            '<p id="tipo-avviso">Che cosa leggi sul foglio?</p>'
+            '<a href="#pubblico"><span><i lang="sv">Parkeringsanmärkning</i></span><small>Avviso pubblico</small></a>'
+            '<a href="#privato"><span><i lang="sv">Kontrollavgift</i></span><small>Addebito privato</small></a>'
+            '<a href="#esempio"><span>Non riconosco il documento</span><small>Guarda l’esempio</small></a>'
+            '<a href="#falso"><span>Sospetto un falso</span></a>'
+            '</nav>'
+            '<h2 id="pubblico">Avviso pubblico</h2>'
             + item("rule", "paypark", "paypark", "polispark")
+            + '<p><a href="#pagamento">Come leggere i dati per il pagamento →</a></p>'
+            + '<h2 id="privato">Addebito privato</h2>'
             + item("rule", "privatecharge", "privatepark")
-            + item("rule", "penalty", "penal")
-            + '<h2>Se sospetti un falso</h2>'
+            + '<h2 id="falso">Se sospetti un falso</h2>'
             + item("tip", "parkfraud", "parkfraud", "paypark")
+            + '<h2>Se hai ricevuto una sanzione penale</h2>'
+            + item("rule", "penalty", "penal")
             + parking_examples(t, source_link)
             + '<h2>La differenza rispetto all’Italia</h2>'
             + item("rule", "appealit", "art203", "art204", "polispark")
@@ -72,12 +82,23 @@ def article_content(key, t, item, source_link):
         )
     if key == "permissions":
         return (
-            item("tip", "rent")
-            + '<h2>Chi può autorizzare il subaffitto</h2>'
-            + item("rule", "rentapproval", "brflaw", "tenure")
-            + item("tip", "permittime")
+            '<nav class="decision" aria-labelledby="chi-affitta">'
+            '<p id="chi-affitta">Chi ti propone l’alloggio?</p>'
+            '<a href="#inquilino"><span>L’inquilino principale</span></a>'
+            '<a href="#cooperativa"><span>Un socio di una cooperativa</span></a>'
+            '<a href="#identita"><span>Il proprietario</span></a>'
+            '<a href="guida.html#findhome"><span>Non so chi firma</span><small>Riconosci il tipo di alloggio</small></a>'
+            '</nav>'
+            '<h2 id="identita">Prima di versare la cauzione</h2>'
+            + item("tip", "rent")
+            + '<h2 id="inquilino">Se affitta l’inquilino principale</h2>'
+            + item("rule", "rentapproval", "tenure", "brfhost")
+            + '<p><a href="#durata">Controllare la durata del permesso →</a></p>'
+            + '<h2 id="cooperativa">Se affitta un socio della cooperativa</h2>'
+            + item("rule", "brfapproval", "brflaw")
             + item("tip", "brfcontact", "brflaw", "brfhost")
-            + '<p><a href="guida.html#findhome">Riconoscere il tipo di alloggio →</a></p>'
+            + '<h2 id="durata">Quanto dura il permesso?</h2>'
+            + item("tip", "permittime")
             + '<h2>La differenza rispetto all’Italia</h2>'
             + item("rule", "rentitaly", "italyrent")
             + '<p><a href="guida.html#lease">Controllare il contratto e il preavviso →</a></p>'
