@@ -9,7 +9,7 @@ from html import escape
 from itertools import product
 from lexicon import annotate
 from terms import icon
-from seo import entrance, metadata, discovery, public
+from seo import INDEXABLE_PAGES, entrance, metadata, discovery, public
 from urllib.parse import quote
 from merge import merge_figure
 from diagrams import admin_figure, building_plate, payment_plate
@@ -401,7 +401,7 @@ def build():
     (OUT/"indice.js").write_text(search_script(topics()), encoding="utf-8")
     for verification in (ROOT / "verification").glob("google*.html"):
         (OUT / verification.name).write_bytes(verification.read_bytes())
-    discovery(OUT,[entrance(c,l) for c,l in LANDINGS])
+    discovery(OUT, INDEXABLE_PAGES)
     (OUT/"assets").mkdir(exist_ok=True)
     (OUT/CSS_PATH).write_bytes(CSS_BYTES)
     for name in ["style.css", "guide.js","search.js","assets/italia-svezia.svg","assets/guida-icona.svg","assets/guida-32.png","assets/guida-logo.png","assets/copertina.webp"]:

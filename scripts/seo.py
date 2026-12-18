@@ -3,6 +3,8 @@ from html import escape
 from xml.etree import ElementTree as ET
 
 BASE = "https://lastguest.github.io/moving-to-sweden/"
+INDEXABLE_PAGES = ("index.html", "multa-parcheggio.html", "imballaggi.html",
+                   "italiano-a-scuola.html", "verificare-locatore.html")
 ORIGINS = {"it":"italy","gb":"england","es":"spain","fr":"france","de":"germany"}
 
 def entrance(country, language):
@@ -26,7 +28,7 @@ def metadata(title, description, path, language, alternates=None):
     if alternates is not None:
         for code, target in alternates.items():
             parts.append(f'<link rel="alternate" hreflang="{code}" href="{public(target)}">')
-    else:
+    if path not in INDEXABLE_PAGES:
         parts.append('<meta name="robots" content="noindex,follow">')
     return "".join(parts)
 

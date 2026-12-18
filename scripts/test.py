@@ -252,7 +252,17 @@ class GuideTest(unittest.TestCase):
         from build import LANDINGS
         sitemap = ElementTree.parse(OUT/"sitemap.xml")
         listed = {node.text for node in sitemap.findall("./{*}url/{*}loc")}
-        self.assertEqual(listed,{public(entrance(c,l)) for c,l in LANDINGS})
+        expected = {"index.html", "multa-parcheggio.html", "imballaggi.html",
+                    "italiano-a-scuola.html", "verificare-locatore.html"}
+        self.assertEqual(listed, {public(name) for name in expected})
+        self.assertEqual(len(sitemap.findall("./{*}url")), len(expected))
+        for path in OUT.glob("*.html"):
+            html = path.read_text()
+            if "<html" not in html:  # Plain-text Google ownership file.
+                continue
+            self.assertEqual("noindex" not in html, path.name in expected, path.name)
+            if path.name in expected:
+                self.assertIn(f'rel="canonical" href="{public(path.name)}"', html)
         for c,l in LANDINGS:
             page = self.pages[entrance(c,l)].body
             self.assertIn(f'rel="canonical" href="{public(entrance(c,l))}"',page)
