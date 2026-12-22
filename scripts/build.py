@@ -336,7 +336,14 @@ def task_page(path, keys):
     first = topics()[keys[0]]
     group = first["group"]
     title = COLLECTIONS.get(path, first["title"])
-    meta = metadata(title + " · Italia → Svezia", LANDINGS["it", "it"][1], path, "it")
+    descriptions = {
+        "notices": "Riconosci un avviso di parcheggio pubblico o privato in Svezia e controlla come pagare, contestare o verificare un sospetto falso.",
+        "recycle": "Scopri dove conferire gli imballaggi domestici in Svezia e come individuare il punto di raccolta del tuo edificio.",
+        "italiano": "Verifica i requisiti per le lezioni di italiano come lingua madre e a chi presentare la domanda nella scuola svedese.",
+        "permissions": "Prima della cauzione verifica chi firma il contratto, il permesso di subaffitto e la sua durata.",
+    }
+    description = descriptions.get(keys[0], LANDINGS["it", "it"][1])
+    meta = metadata(title + " · Italia → Svezia", description, path, "it")
     if len(keys) == 1:
         body = article_body(keys[0]).replace("<h3>", "<h2>").replace("</h3>", "</h2>")
     else:

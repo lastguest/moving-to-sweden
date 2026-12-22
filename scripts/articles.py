@@ -4,6 +4,7 @@ from diagrams import parking_slip, payment_plate
 from terms import icon
 
 ARTICLES = {
+    "offer": ("valutare-offerta.html", "Valutare un’offerta prima di trasferirsi"),
     "notices": ("multa-parcheggio.html", "Contestare un avviso di parcheggio"),
     "recycle": ("imballaggi.html", "Dove portare gli imballaggi"),
     "italiano": ("italiano-a-scuola.html", "Chiedere l’italiano a scuola"),
@@ -38,6 +39,20 @@ def parking_examples(t, source_link):
 
 
 def article_content(key, t, item, source_link):
+    if key == "offer":
+        return (
+            '<h2>Dal lordo al netto mensile</h2>'
+            + item("tip", "offerincome", "netcalc")
+            + '<h2>Quanto resta dopo le spese?</h2>'
+            + item("tip", "offercost", "housecost")
+            + '<ul><li><strong>Da solo.</strong> Netto ___ meno affitto, trasporti e spese ___ = margine ___ corone.</li>'
+              '<li><strong>In coppia.</strong> Sommate i netti stimati separatamente. Ripetete il conto con un solo stipendio se il secondo lavoro è ancora da trovare.</li>'
+              '<li><strong>Con figli.</strong> Aggiungete le spese per età e la retta comunale prevista. Inserite solo prestazioni già confermate.</li></ul>'
+              '<h2>Quanto serve per partire?</h2>'
+              '<p>Somma cauzione, viaggio, trasloco e alloggio temporaneo. Aggiungi il primo affitto se va pagato prima dello stipendio. '
+              'Tieni questo fabbisogno iniziale separato dal margine mensile. Per confrontarti con l’Italia, dividi entrate e spese annue per dodici e converti entrambi i margini nella stessa valuta, annotando cambio e data.</p>'
+              '<small>Fonti verificate il 22 dicembre 2026.</small>'
+        )
     if key == "notices":
         return (
             '<nav class="decision" aria-labelledby="tipo-avviso">'
