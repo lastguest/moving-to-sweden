@@ -28,7 +28,7 @@ GROUPS = {
     "Salute": "primarycare coverage",
     "Casa e affitti": "findhome permissions lease handover lavori",
     "Famiglia e scuola": "scuola italiano ritiro congedi allowances pramnaps",
-    "Lavoro": "offer payroll trader workbalance officebreak appointments",
+    "Lavoro": "jobsearch offer payroll trader workbalance officebreak appointments",
     "Tasse, fatture e debiti": "filing settlement bills recovery",
     "Auto e parcheggi": "prepare driving enter parked notices",
     "Vita quotidiana": "washroom neighbours rifiuti recycle returns farmstand",

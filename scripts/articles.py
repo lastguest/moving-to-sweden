@@ -4,6 +4,7 @@ from diagrams import parking_slip, payment_plate
 from terms import icon
 
 ARTICLES = {
+    "jobsearch": ("cercare-lavoro.html", "Cercare lavoro dall’Italia con inglese e poco svedese"),
     "offer": ("valutare-offerta.html", "Valutare un’offerta prima di trasferirsi"),
     "notices": ("multa-parcheggio.html", "Contestare un avviso di parcheggio"),
     "recycle": ("imballaggi.html", "Dove portare gli imballaggi"),
@@ -39,6 +40,23 @@ def parking_examples(t, source_link):
 
 
 def article_content(key, t, item, source_link):
+    if key == "jobsearch":
+        return (
+            '<h2>Leggi i requisiti prima di candidarti</h2>'
+            + item("tip", "joblanguage", "jobportal")
+            + '<p>Esempi illustrativi per due studi di architettura: «svedese, <i lang="sv">krav</i>» indica un requisito; '
+              '«inglese richiesto, svedese <i lang="sv">meriterande</i>» indica che lo svedese è un titolo preferenziale. '
+              'Chiedi a chi seleziona: in quale lingua si tengono le riunioni del team? E gli incontri con i clienti?</p>'
+              '<h2>Controlla il diritto di lavorare</h2>'
+            + item("rule", "jobright", "eu", "jobuhr")
+            + '<h2>Prima di prenotare il viaggio</h2>'
+            + item("tip", "jobtravel", "jobtms", "jobpartner", "jobduration")
+            + '<h2>Hai un’offerta ma non il <i lang="sv">personnummer</i>?</h2>'
+            + item("rule", "jobpay", "jobworker", "jobemployer")
+            + '<blockquote lang="en">I’m an EU citizen and don’t require a Swedish work permit. My Swedish ID number is pending; could payroll confirm the interim procedure using Skatteverket’s employer guidance?</blockquote>'
+              '<p><a href="registrazione.html">Registrare il trasferimento</a> · '
+              '<a href="valutare-offerta.html">Valutare un’offerta prima di trasferirsi</a></p>'
+        )
     if key == "offer":
         return (
             '<h2>Dal lordo al netto mensile</h2>'

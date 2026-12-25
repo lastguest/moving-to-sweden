@@ -126,7 +126,7 @@ def residence(s, item):
 def sections_for(c, h, s, l):
     t, item = editorial(l)
     sections = {}
-    sections["departure"] = item("tip", c+"note", c)
+    sections["departure"] = item("tip", c+"note", c) + f'<p>{article_link("jobsearch")}</p>'
     sections["rights"] = residence(s, item)
     swish_example = f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("swishdemo")}</h3></figcaption><dl><dt lang="sv">Mottagare</dt><dd>{t("fiction")} · {t("payee")}</dd><dt lang="sv">Belopp</dt><dd>85 SEK · {t("amount")}</dd></dl></figure>'
     apps = [("Swish","563204724","se.bankgirot.swish"),("BankID","433151512","com.bankid.bus"),
@@ -139,7 +139,7 @@ def sections_for(c, h, s, l):
     swish_example = swish_example.replace("<dl>",phone+"<dl>",1).replace(t("sample"),t("mockup"))
     swish_example += store_links(apps[0]) + f'<details class="gloss"><summary>{t("apphelp")}</summary><p>{t("storecheck")}</p><ul>'+ "".join(f'<li>{store_links(app)}</li>' for app in apps[1:]) + f'</ul><p>{t("region")}</p>{source_link("appleregion")} · {source_link("playregion")}</details>'
     sections["arrival"] = [
-        ("identity", item("rule","register","register","coord") + item("practice","queue") + admin_figure(l)),
+        ("identity", item("rule","register","register","coord") + item("tip","jobaddress","jobworker") + item("practice","queue") + admin_figure(l)),
         ("mobile", item("tip","sim","prepaid") + item("tip","keepnumber","port","bank")),
         ("payments", item("tip","bank","bank") + item("tip","swish","swish") + swish_example),
         ("coverage", item("tip","health","health")),
