@@ -126,7 +126,7 @@ def residence(s, item):
 def sections_for(c, h, s, l):
     t, item = editorial(l)
     sections = {}
-    sections["departure"] = item("tip", c+"note", c) + f'<p>{article_link("jobsearch")}</p>'
+    sections["departure"] = item("tip", c+"note", c) + f'<p>{article_link("jobsearch")}</p><p>{article_link("firstrent")}</p>'
     sections["rights"] = residence(s, item)
     swish_example = f'<figure class="specimen"><figcaption><b>{t("sample")}</b><h3>{t("swishdemo")}</h3></figcaption><dl><dt lang="sv">Mottagare</dt><dd>{t("fiction")} · {t("payee")}</dd><dt lang="sv">Belopp</dt><dd>85 SEK · {t("amount")}</dd></dl></figure>'
     apps = [("Swish","563204724","se.bankgirot.swish"),("BankID","433151512","com.bankid.bus"),

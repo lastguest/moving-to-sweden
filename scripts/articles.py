@@ -4,6 +4,7 @@ from diagrams import parking_slip, payment_plate
 from terms import icon
 
 ARTICLES = {
+    "firstrent": ("primo-affitto.html", "Trovare il primo affitto dall’Italia"),
     "jobsearch": ("cercare-lavoro.html", "Cercare lavoro dall’Italia con inglese e poco svedese"),
     "offer": ("valutare-offerta.html", "Valutare un’offerta prima di trasferirsi"),
     "notices": ("multa-parcheggio.html", "Contestare un avviso di parcheggio"),
@@ -40,6 +41,23 @@ def parking_examples(t, source_link):
 
 
 def article_content(key, t, item, source_link):
+    if key == "firstrent":
+        return (
+            '<h2>Scegli da dove cominciare</h2>'
+            + item("tip", "rentstart", "rentpolice")
+            + article_link("permissions")
+            + '<h2>Stoccolma: leggere la coda</h2>'
+            + item("practice", "rentqueue", "queuejoin", "queuefast", "queuechild")
+            + '<h2>Affittare prima di avere BankID</h2>'
+            + item("practice", "rentidentity", "homeqid", "qasasign", "samdeposit")
+            + item("tip", "rentcash", "qasarefund", "samdeposit")
+            + '<h2>Alle chiavi e alla riconsegna</h2>'
+            + item("rule", "rentaddress", "jobworker")
+            + item("tip", "rentkeys")
+            + '<p><a href="registrazione.html">Registrare il trasferimento</a> · '
+              '<a href="consegna.html">Documentare la consegna e le utenze</a></p>'
+              '<small>Condizioni dei servizi consultate il 29 dicembre 2026.</small>'
+        )
     if key == "jobsearch":
         return (
             '<h2>Leggi i requisiti prima di candidarti</h2>'

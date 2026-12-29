@@ -26,7 +26,7 @@ GROUPS = {
     "Trasferirsi": "checklist solo couple departure rights identity",
     "Documenti e servizi": "mobile payments mail",
     "Salute": "primarycare coverage",
-    "Casa e affitti": "findhome permissions lease handover lavori",
+    "Casa e affitti": "firstrent findhome permissions lease handover lavori",
     "Famiglia e scuola": "scuola italiano ritiro congedi allowances pramnaps",
     "Lavoro": "jobsearch offer payroll trader workbalance officebreak appointments",
     "Tasse, fatture e debiti": "filing settlement bills recovery",
