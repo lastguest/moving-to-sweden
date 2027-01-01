@@ -139,7 +139,9 @@ def sections_for(c, h, s, l):
     swish_example = swish_example.replace("<dl>",phone+"<dl>",1).replace(t("sample"),t("mockup"))
     swish_example += store_links(apps[0]) + f'<details class="gloss"><summary>{t("apphelp")}</summary><p>{t("storecheck")}</p><ul>'+ "".join(f'<li>{store_links(app)}</li>' for app in apps[1:]) + f'</ul><p>{t("region")}</p>{source_link("appleregion")} · {source_link("playregion")}</details>'
     sections["arrival"] = [
-        ("identity", item("rule","register","register","coord") + item("tip","jobaddress","jobworker") + item("practice","queue") + admin_figure(l)),
+        ("identity", item("rule","register","register","coord") + item("tip","jobaddress","jobworker") + item("practice","queue") + admin_figure(l)
+         + item("rule", "residentcard", "polisid", "skvid")
+         + item("tip", "bankcheck", "bankfaq", "sebid")),
         ("mobile", item("tip","sim","prepaid") + item("tip","keepnumber","port","bank")),
         ("payments", item("tip","bank","bank") + item("tip","swish","swish") + swish_example),
         ("coverage", item("tip","health","health")),
